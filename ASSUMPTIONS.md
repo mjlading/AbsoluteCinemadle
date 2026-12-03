@@ -13,6 +13,8 @@ Each entry says what was decided and why, so it can be revisited.
   Each game has a share card (`opengraph-image.png` in its app segment) in its home-card colour; the site's card shows the games with no tag (not one in development or archived).
   The cards are made from the home page itself (icons, fonts, tape), never from film stills, which may not be kept past TMDB's six months (and a public repo's history keeps a file forever).
   CloseUps' card is the exception: the server draws it on request from today's (UTC) starter close-ups, the same crops every player sees first, pasted into a frame drawn from the home page (`src/lib/collage/share-card/`); nothing of TMDB's is stored, and a day without a puzzle gets the plain card.
+  Since 2026-12-03 the home page is drawn after the site's share card, which the owner preferred: one bare icon tile per game, whose name, tag and one-liner open under it on hover or keyboard focus.
+  Touch screens (no hover) show the name and tag under each tile instead and leave out the one-liner, which the game's own page explains.
 - The first game, a daily grid with a back-translated-titles warm-up and a barcode bonus round, was retired on 2026-11-10 with its admin editor, LLM helpers and tables; `/daily` redirects home.
 - All animations collapse to an instant change when the player's device asks for reduced motion.
 

@@ -355,6 +355,62 @@ body {
   }
 }
 
+/*
+ * The home page's game tiles. With a mouse they are bare icons, like the share
+ * card, and a game's details open under its tile on hover or keyboard focus,
+ * with room kept below the row for them. Touch screens have no hover, so there
+ * the name and tag sit under each tile instead.
+ */
+.game-tiles {
+  --tile: clamp(6.5rem, 14vw, 9.5rem);
+}
+
+/* The focus ring follows the rounded tile, not the square link around it and its caption. */
+.game-tile:focus-visible {
+  outline: none;
+}
+
+.game-tile:focus-visible > .game-tile-face {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* It slides with transform, as Tailwind's translate utilities centre it under the tile. */
+.game-tile-details {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms ease-out;
+}
+
+.game-tile:hover .game-tile-details,
+.game-tile:focus-visible .game-tile-details {
+  opacity: 1;
+  transform: none;
+}
+
+/* One card at a time: hovering a tile hides the card of the one with focus. */
+.game-tiles:has(.game-tile:hover) .game-tile:not(:hover) .game-tile-details {
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  .game-tiles {
+    padding-bottom: 9.5rem;
+  }
+
+  .game-tile-caption {
+    display: none;
+  }
+}
+
+@media (hover: none) {
+  .game-tile-details {
+    display: none;
+  }
+}
+
 dialog::backdrop {
   background: rgb(10 12 16 / 0.6);
   animation: backdrop-in 200ms ease-out;

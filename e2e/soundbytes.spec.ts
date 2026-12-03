@@ -28,14 +28,11 @@ async function expectMarks(page: Page, marks: string[]) {
 }
 
 test(
-  "the archived game's home card and old address open the archive, which lists today's board",
+  "the archived game's home tile and old address open the archive, which lists today's board",
   { tag: "@phone" },
   async ({ page }) => {
     await page.goto("/");
-    await page
-      .getByRole("link")
-      .filter({ has: page.getByRole("heading", { name: "Soundbytes" }) })
-      .click();
+    await page.getByRole("link", { name: "Soundbytes", exact: true }).click();
     await expect(page).toHaveURL(/\/soundbytes\/archive$/);
     await expect(page.getByRole("heading", { name: "Soundbytes", level: 1 })).toBeVisible();
     await expect(page.getByRole("link", { name: /Today/ })).toBeVisible();

@@ -1,17 +1,50 @@
 import { expect, test } from "@playwright/test";
 
+// The home page's tiles in order: accessible name, address, and the tag (if any) that starts its description.
+const GAMES: { name: string; href: string; tag?: string }[] = [
+  { name: "CloseUps", href: "/close-ups" },
+  { name: "Casting call", href: "/casting-call" },
+  { name: "Ratings Cliff", href: "/ratings-cliff" },
+  { name: "Warmer", href: "/warmer", tag: "In development" },
+  { name: "Soundbytes", href: "/soundbytes/archive", tag: "Archived" },
+];
+
 test(
-  "the gallery lists the three games, and the first is reachable by keyboard",
+  "the home page has a tile per game whose details show on hover and focus, or under it on touch screens",
   { tag: "@phone" },
-  async ({ page }) => {
+  async ({ page, hasTouch }) => {
     await page.goto("/");
-    const card = (name: string) => page.getByRole("link").filter({ has: page.getByRole("heading", { name }) });
-    await expect(card("CloseUps")).toHaveAttribute("href", "/close-ups");
-    await expect(card("Casting call")).toHaveAttribute("href", "/casting-call");
-    await expect(card("Soundbytes")).toHaveAttribute("href", "/soundbytes/archive");
+    const tiles = page.getByRole("region", { name: "Games" }).getByRole("link");
+    await expect(tiles).toHaveCount(GAMES.length);
+    for (const [i, game] of GAMES.entries()) {
+      await expect(tiles.nth(i)).toHaveAccessibleName(game.name);
+      await expect(tiles.nth(i)).toHaveAttribute("href", game.href);
+      await expect(tiles.nth(i)).toHaveAccessibleDescription(game.tag ? new RegExp(`^${game.tag} \\w`) : /^\w/);
+    }
+
+    // The details card is faded out, not removed, so "shown" means fully opaque.
+    const details = (i: number) => tiles.nth(i).locator(".game-tile-details");
+    if (hasTouch) {
+      // No hover on a touch screen: each tile's name and tag stay in view under it.
+      for (const [i, game] of GAMES.entries()) {
+        await expect(tiles.nth(i).getByText(game.name, { exact: true }).filter({ visible: true })).toBeInViewport();
+        if (game.tag) {
+          await expect(tiles.nth(i).getByText(game.tag, { exact: true }).filter({ visible: true })).toBeInViewport();
+        }
+      }
+    } else {
+      await expect(details(3)).toHaveCSS("opacity", "0");
+      await tiles.nth(3).hover();
+      await expect(details(3)).toHaveCSS("opacity", "1");
+      await expect(details(3)).toContainText("Warmer");
+      await expect(details(3)).toContainText("In development");
+      await page.mouse.move(0, 0);
+      await expect(details(3)).toHaveCSS("opacity", "0");
+    }
 
     await page.keyboard.press("Tab");
-    await expect(card("CloseUps")).toBeFocused();
+    await expect(tiles.first()).toBeFocused();
+    if (!hasTouch) await expect(details(0)).toHaveCSS("opacity", "1");
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/close-ups$/);
   },
