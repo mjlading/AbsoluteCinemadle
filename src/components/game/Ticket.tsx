@@ -1,57 +1,74 @@
 import { TICKET_TIERS } from "@/config/scoring";
 import { TICKET_NAMES, type Ticket } from "@/lib/game/tickets";
 
-/** Each ticket's stock: its face, its ink, and the plain colour its chart bar takes. */
-export const TICKET_LOOK: Record<Ticket, { face: string; ink: string; bar: string }> = {
-  gold: { face: "linear-gradient(135deg, #fbe08a 0%, #e9b730 55%, #f6d36b 100%)", ink: "#3d2c00", bar: "#e3b23a" },
-  silver: { face: "linear-gradient(135deg, #f4f6f9 0%, #b9c1cc 55%, #e3e7ec 100%)", ink: "#23272e", bar: "#a9b2be" },
-  bronze: { face: "linear-gradient(135deg, #f0bb8d 0%, #bf7440 55%, #e0a06c 100%)", ink: "#2f1606", bar: "#c27c4a" },
+/** Each ticket's stock: its face and its ink. */
+export const TICKET_LOOK: Record<Ticket, { face: string; ink: string }> = {
+  gold: { face: "linear-gradient(140deg, #fde9a6 0%, #eec04a 60%, #f7d77c 100%)", ink: "#4a3500" },
+  silver: { face: "linear-gradient(140deg, #eef0f3 0%, #b1b9c4 60%, #d8dce2 100%)", ink: "#2b3038" },
+  bronze: { face: "linear-gradient(140deg, #f5c9a2 0%, #c98450 60%, #e5ac7c 100%)", ink: "#3a1c08" },
   wood: {
-    face: "repeating-linear-gradient(100deg, rgb(0 0 0 / 0.07) 0 2px, transparent 2px 9px), linear-gradient(135deg, #d4a873 0%, #9c6a3c 60%, #b8834f 100%)",
-    ink: "#26150a",
-    bar: "#9f6e41",
+    face: "repeating-linear-gradient(96deg, rgb(0 0 0 / 0.06) 0 2px, transparent 2px 8px), linear-gradient(140deg, #ddb98a 0%, #a87849 60%, #c39462 100%)",
+    ink: "#2e1a0b",
   },
 };
 
-/** The tier's short name, for the chart: "Golden", "Wooden". */
-export const ticketShortName = (ticket: Ticket | null) => (ticket ? TICKET_NAMES[ticket].split(" ")[0] : "None");
+/** The ticket's number: 1 for gold down to 4 for wood. */
+export const ticketNumber = (ticket: Ticket) => TICKET_TIERS.indexOf(ticket) + 1;
 
-/** Notches cut into both long sides, like a torn-off cinema ticket. */
-const NOTCHES =
-  "radial-gradient(circle at 0 50%, transparent 7px, #000 7.5px) left / 51% 100% no-repeat, radial-gradient(circle at 100% 50%, transparent 7px, #000 7.5px) right / 51% 100% no-repeat";
+/** A notch cut into the middle of each short side, like a torn-off cinema ticket. */
+const notches = (r: number) =>
+  `radial-gradient(circle at 0 50%, transparent ${r}px, #000 ${r + 0.5}px) left / 51% 100% no-repeat, ` +
+  `radial-gradient(circle at 100% 50%, transparent ${r}px, #000 ${r + 0.5}px) right / 51% 100% no-repeat`;
+
+const SIZES = {
+  /** The end panel's: tilted, with a printed border. */
+  lg: { box: "h-[52px] w-[80px] rounded-[6px] text-[30px]", notch: 6.5 },
+  /** A chart row's label. */
+  sm: { box: "h-[18px] w-[28px] rounded-[3px] text-[11px]", notch: 3.5 },
+};
 
 /**
- * A finished game's ticket: Golden, Silver, Bronze or Wooden, numbered by tier (No. 1 is gold),
- * or a blank stub for none. Its accessible name is the ticket's name.
+ * A ticket stub with only its number on it (1 is gold), or an empty dashed stub for none.
+ * Its accessible name is the ticket's name; `decorative` hides it where the name is said nearby.
  */
-export function TicketStub({ ticket, className = "" }: { ticket: Ticket | null; className?: string }) {
+export function TicketStub({
+  ticket,
+  size = "lg",
+  decorative = false,
+  className = "",
+}: {
+  ticket: Ticket | null;
+  size?: keyof typeof SIZES;
+  decorative?: boolean;
+  className?: string;
+}) {
   const look = ticket ? TICKET_LOOK[ticket] : null;
-  const [first, second] = (ticket ? TICKET_NAMES[ticket] : "No ticket").split(" ");
+  const { box, notch } = SIZES[size];
+  const mask = notches(notch);
+  const lg = size === "lg";
   return (
-    // The notches are cut with a mask, which would clip a box shadow, so the shadow is a filter on a wrapper.
-    <div className={`shrink-0 ${look ? "drop-shadow-[0_5px_6px_rgb(0_0_0/0.28)]" : ""} ${className}`}>
+    // The notches are a mask, which would clip a box shadow, so the shadow is a filter on a wrapper.
+    <div
+      className={`shrink-0 ${lg ? "-rotate-6" : ""} ${lg && look ? "drop-shadow-[0_4px_5px_rgb(0_0_0/0.22)]" : ""} ${className}`}
+    >
       <div
-        role="img"
-        aria-label={ticket ? TICKET_NAMES[ticket] : "No ticket"}
-        data-testid="ticket"
+        role={decorative ? undefined : "img"}
+        aria-label={decorative ? undefined : ticket ? TICKET_NAMES[ticket] : "No ticket"}
+        aria-hidden={decorative || undefined}
+        data-testid={lg ? "ticket" : undefined}
         data-ticket={ticket ?? "none"}
-        style={{ background: look?.face, color: look?.ink, mask: NOTCHES, WebkitMask: NOTCHES }}
-        className={`flex h-[60px] w-[124px] items-stretch ${look ? "" : "bg-ink/8 text-ink-soft"}`}
+        style={{ background: look?.face, color: look?.ink, mask, WebkitMask: mask }}
+        className={`relative grid place-items-center font-display font-[900] leading-none tabular-nums ${box} ${
+          look ? "" : "border-2 border-dashed border-ink/25"
+        }`}
       >
-        <span className="grid w-[30px] shrink-0 place-items-center border-r-2 border-dashed border-current/30">
-          <span className="-rotate-90 whitespace-nowrap font-condensed text-[11px] font-extrabold tracking-[0.08em]">
-            {ticket && `No. ${TICKET_TIERS.indexOf(ticket) + 1}`}
-          </span>
-        </span>
-        <span className="flex min-w-0 flex-1 flex-col justify-center pl-2.5 pr-3">
-          <span className="font-condensed text-[9px] font-extrabold uppercase leading-none tracking-[0.16em] opacity-70">
-            {ticket ? "Admit one" : "Not this time"}
-          </span>
-          <span className="mt-1 font-display text-[22px] font-[900] uppercase leading-[0.85]">{first}</span>
-          <span className="font-condensed text-[11px] font-extrabold uppercase leading-none tracking-[0.12em]">
-            {second}
-          </span>
-        </span>
+        {lg && look && (
+          <span
+            aria-hidden="true"
+            className="absolute inset-x-[11px] inset-y-[5px] rounded-[3px] border border-current/20"
+          />
+        )}
+        {ticket && ticketNumber(ticket)}
       </div>
     </div>
   );

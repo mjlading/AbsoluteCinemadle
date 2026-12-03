@@ -69,20 +69,3 @@ export function placementBars(game: PlacementGame, counts: ReadonlyMap<number, n
   for (const [score, count] of counts) bars[ticketRank(ticketForScore(game, score, par))].count += count;
   return bars;
 }
-
-/** The line under the chart: how this player's ticket compares with everyone else's that day. */
-export function placementLine(bars: readonly PlacementBar[], mine: Ticket | null): string {
-  const rank = ticketRank(mine);
-  let lower = 0;
-  let others = -1; // the player is counted in their own bar
-  for (const bar of bars) {
-    others += bar.count;
-    if (ticketRank(bar.ticket) > rank) lower += bar.count;
-  }
-  const same = (bars.find((b) => b.ticket === mine)?.count ?? 1) - 1;
-  if (others <= 0) return "You're the first to finish this one.";
-  if (same === others) return "Same as everyone else so far.";
-  // Floored, so "100%" means every other player did worse; at least 1% once anyone did.
-  const percent = lower === 0 ? 0 : Math.max(1, Math.floor((lower / others) * 100));
-  return `Better than ${percent}% of players`;
-}

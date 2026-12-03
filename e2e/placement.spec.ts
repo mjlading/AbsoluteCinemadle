@@ -41,14 +41,12 @@ test(
 
     await finishRatingsCliff(page);
     const chart = page.getByRole("region", { name: "How everyone did" });
-    await expect(chart).toContainText(/Better than \d+% of players/);
     const rows = chart.getByRole("list", { name: "Tickets, best first" }).getByRole("listitem");
     await expect(rows).toHaveCount(5);
-    await expect(rows.first()).toContainText("Golden");
+    await expect(rows.first()).toContainText("Golden ticket");
     await expect(rows.first()).toContainText("You");
     await expect(rows.filter({ hasText: "You" })).toHaveCount(1);
-    await expect(rows.last()).toContainText(/None\s*([2-9]|\d{2,}) players/);
-    await expect(chart.getByRole("paragraph").filter({ hasText: /^\d+ players$/ })).toBeVisible();
+    await expect(rows.last()).toContainText(/No ticket:\s*([2-9]|\d{2,}) players/);
     // Nothing to fill in: no name box, no post button.
     await expect(chart.getByRole("textbox")).toHaveCount(0);
 

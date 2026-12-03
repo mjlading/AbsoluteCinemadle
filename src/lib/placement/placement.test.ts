@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 
 import { replayCastingCall, replayCloseUps, replayRatingsCliff } from "./replay";
-import { placementBars, placementLine, placementResults, ticketForScore } from "./results";
-import { PLACEMENT_GAMES, type PlacementBar } from "./types";
+import { placementBars, placementResults, ticketForScore } from "./results";
+import { PLACEMENT_GAMES } from "./types";
 
 describe("replay", () => {
   it("scores each game from its moves with the server's own checks, and refuses unfinished games", () => {
@@ -114,24 +114,5 @@ describe("tickets", () => {
         3,
       ),
     ).toBe(null);
-  });
-});
-
-describe("placement line", () => {
-  const bars = (counts: Record<number, number>): PlacementBar[] =>
-    placementBars("ratings-cliff", new Map(Object.entries(counts).map(([s, n]) => [Number(s), n])));
-
-  it("says how many other players did worse, floored", () => {
-    // Me on silver (4 right) among 7 others: 5 lower (3 wood + 2 none), 1 the same, 1 higher.
-    expect(placementLine(bars({ 5: 1, 4: 2, 2: 3, 0: 2 }), "silver")).toBe("Better than 71% of players");
-    expect(placementLine(bars({ 5: 1, 0: 9 }), "gold")).toBe("Better than 100% of players");
-    expect(placementLine(bars({ 5: 9, 0: 1 }), null)).toBe("Better than 0% of players");
-    // One lower player among many still shows as some.
-    expect(placementLine(bars({ 5: 300, 3: 1, 1: 1 }), "bronze")).toBe("Better than 1% of players");
-  });
-
-  it("has its own words for the first player and for a tie with everyone", () => {
-    expect(placementLine(bars({ 3: 1 }), "bronze")).toBe("You're the first to finish this one.");
-    expect(placementLine(bars({ 5: 4 }), "gold")).toBe("Same as everyone else so far.");
   });
 });
