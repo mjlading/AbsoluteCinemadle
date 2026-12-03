@@ -129,6 +129,11 @@ body {
   --board-below: 155px;
 }
 
+/* A daily's result panel also holds the placement chart (5 rows: 132px, and its gap), so the board eases back further. */
+.closeups-group[data-over]:has(#placement-heading) {
+  --board-below: 300px;
+}
+
 /* Labels shrink with the board, so four fit in a row down to the smallest board. */
 .closeups-tape-label {
   font-size: clamp(10px, (var(--board) - 120px) / 17, 14px);

@@ -13,6 +13,8 @@ const nextConfig: NextConfig = {
       { source: "/casting-call/:board(\\d{1,2})", destination: "/casting-call", permanent: true },
       // Soundbytes is archived: no new boards, but the old ones stay playable. Not permanent, it may come back.
       { source: "/soundbytes", destination: "/soundbytes/archive", permanent: false },
+      // The named leaderboard gave way to an anonymous placement chart after each game.
+      { source: "/leaderboard", destination: "/", permanent: true },
     ];
   },
   turbopack: {

@@ -8,7 +8,7 @@ import { GameTopBar } from "@/components/game/GameTopBar";
 import { Poster } from "@/components/game/Poster";
 import { ReelSpinner } from "@/components/game/ReelSpinner";
 import { ResultActions } from "@/components/game/ResultActions";
-import { DailyLeaderboard } from "@/components/leaderboard/DailyLeaderboard";
+import { PlacementChart } from "@/components/placement/PlacementChart";
 import { POINTS } from "@/config/scoring";
 import { SITE } from "@/config/site";
 import { localIsoDate } from "@/lib/dates";
@@ -333,9 +333,9 @@ function EndPanel({ board, state }: { board: PublicRatingsCliffBoard; state: Rat
             archiveHref={SITE.games.ratingsCliffArchive}
           />
         </div>
-        <DailyLeaderboard
+        <PlacementChart
+          className="mt-5"
           boardId={board.id}
-          date={board.date}
           moves={{ game: "ratings-cliff", picks: state.answers.map((a) => a.option) }}
         />
       </section>

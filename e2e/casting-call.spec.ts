@@ -58,6 +58,8 @@ async function stubTmdbRoutes(page: Page) {
       },
     }),
   );
+  // The server would replay these made-up films against the real TMDB; the chart is checked in placement.spec.ts.
+  await page.route(/\/api\/placement$/, (route) => route.abort());
   await page.route(/\/api\/casting-call\/fixture1\/faces\/\d+\/image$/, (route) =>
     route.fulfill({
       contentType: "image/svg+xml",

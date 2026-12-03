@@ -11,7 +11,7 @@ export const POINTS = {
     /** Extra points for a win on the very first guess. */
     firstClueBonus: 2,
   },
-  /** Casting call, for the leaderboard: a point per actor crossed out, and on a win one more per guess left over. */
+  /** Casting call, for the placement chart: a point per actor crossed out, and on a win one more per guess left over. */
   castingCall: {
     perFace: 1,
     perGuessLeftOnWin: 1,
