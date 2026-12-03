@@ -13,8 +13,8 @@ Five daily games, each with its own route, code folders and design notes:
 - Warmer (`/warmer`, `src/lib/warmer`): a daily; find a hidden well-known film, with every guess ranked by how alike it is (#1 is the film); hints give a film halfway there, and clues give its decade and genres.
   Similarity is a TF-IDF vector over TMDB keywords, genres, decade and recommendations. The film pool is built on the owner's PC (`npm run warmer:fetch -- 3000`, `npm run warmer:pool`) and loaded with `npm run db:import-warmer`, into one `warmer_pool` row that also holds the secret the daily film is picked with.
 
-A leaderboard (`/leaderboard`, `src/lib/leaderboard`) takes a name after Close-Ups, Casting call and Ratings Cliff and lists everyone's result for that day, plus all-time totals.
-There are no accounts: a name belongs to the first browser's random token, which the player can copy to another device; the server scores each post by replaying the moves against the board. Its UI is a placeholder awaiting a design.
+After Close-Ups, Casting call and Ratings Cliff, a placement chart (`src/lib/placement`, `src/components/placement`) shows how everyone who played that day did, one bar per result, and "Better than N% of players".
+Every finished game is recorded without a name, one per browser's random token per day; the server scores it by replaying the moves against the board.
 
 Decisions taken where the owner's briefs are silent live in [ASSUMPTIONS.md](ASSUMPTIONS.md); add to it instead of stopping to ask.
 None of the games has an admin editor; the labs make Close-Ups and Soundbytes content, and Casting call and Ratings Cliff build their own.

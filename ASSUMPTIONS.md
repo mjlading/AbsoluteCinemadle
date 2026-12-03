@@ -169,3 +169,14 @@ Each entry says what was decided and why, so it can be revisited.
 - Faces are 320-pixel squares cropped from the top of the TMDB profile photo, cached for a day.
 - A board must need as many films as it has groups, counting every film its actors are credited in, so even a collage film like "Final Cut: Ladies and Gentlemen" can't make one easy.
 - Boards keep only TMDB ids; the cron job re-fetches the people on boards older than 5 months and dates them again, and deletes a board whose people TMDB no longer has.
+
+## Placement chart
+
+- The named leaderboard was replaced on 2026-12-03 by an anonymous chart after Close-Ups, Casting call and Ratings Cliff, in the style of krillion.com's dailies.
+  The owner chose to drop `/leaderboard` (it redirects home), the all-time totals, names and the code to carry a name to another device; migration 0012 kept the old results without names, 0013 dropped the name tables.
+- Every finished game is recorded with no prompt, under the browser's random token (the named leaderboard's own, so browsers that posted there aren't counted twice); a browser's first finished game each day is the one that counts, even if it plays the day again.
+- Archive days are recorded and charted too: the chart is "everyone who played that day", whenever they played it.
+- There is one bar per result a game can end with, best first, even results few reach (Casting call's "8/8 in 1"), so a chart's shape compares across days. Bars group by the stored score, which is unique per result; a unit test keeps it so if point values change.
+- The line is "Better than N% of players": the share of the other players with a lower score, floored, and at least 1% once anyone did worse. Ties count as not beaten. Alone it says the player is the first to finish; tied with everyone, "Same as everyone else so far."
+- A network over its hourly limit (60 new results) still sees the chart with its game counted once, but the game isn't saved.
+- The owner is weighing tiered "ticket" results (Gold/Silver/Bronze/Paper); if they come, the bars can regroup the stored scores into tickets without a migration.
