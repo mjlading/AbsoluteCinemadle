@@ -3,11 +3,13 @@ import { Suspense } from "react";
 
 import { SoundbytesGame } from "@/components/soundbytes/SoundbytesGame";
 import { SoundbytesShell } from "@/components/soundbytes/SoundbytesShell";
+import { CARDS, pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Soundbytes | Absolute Cinemadle",
-  description: "Name the film by ear, from lines of its dialogue.",
-};
+export const metadata: Metadata = pageMetadata(
+  "Soundbytes",
+  "Name the film by ear, from lines of its dialogue.",
+  CARDS.site,
+);
 
 /** An earlier day's board, from the archive. */
 export default function SoundbytesDayPage({ params }: PageProps<"/soundbytes/[date]">) {

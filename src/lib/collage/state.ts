@@ -1,10 +1,11 @@
 import { RULES } from "@/config/rules";
 import { POINTS } from "@/config/scoring";
 import { normalizeTitle } from "@/lib/game/match";
+import { ticketFor } from "@/lib/game/tickets";
 import type { CollageAnswer } from "./types";
 
 /*
- * A Close-Ups game as the player's browser keeps it. The server only checks
+ * A CloseUps game as the player's browser keeps it. The server only checks
  * guesses and hands out the answer once it is earned; points are tracked
  * here, so a determined player can only cheat their own score.
  */
@@ -43,6 +44,9 @@ export function collageScore(state: CollageState): number {
   const round = currentRound(state);
   return start + perMissOrSkip * round + (round === 0 ? firstClueBonus : 0);
 }
+
+/** The ticket the game earns: gold on the first clue, a tier down for each miss or skip before the right guess; none for a loss. */
+export const collageTicket = (state: CollageState) => ticketFor(state.status === "won" ? currentRound(state) : null);
 
 export const isFirstClueWin = (state: CollageState) => state.status === "won" && currentRound(state) === 0;
 

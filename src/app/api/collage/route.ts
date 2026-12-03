@@ -2,7 +2,7 @@ import { addDays, utcIsoDate } from "@/lib/dates";
 import { listCollageDays } from "@/lib/collage/source";
 
 /**
- * The days that have a Close-Ups puzzle, newest first. Nothing later than
+ * The days that have a CloseUps puzzle, newest first. Nothing later than
  * tomorrow in UTC, the latest any player's local date can be; the client drops
  * what is still ahead of the player's own date.
  */

@@ -8,7 +8,7 @@ import { readCollagePuzzle } from "./puzzle-schema";
 import type { CollageDay, CollagePuzzle } from "./types";
 
 /*
- * Close-Ups puzzles live in the collage_puzzles table, loaded from the collage
+ * CloseUps puzzles live in the collage_puzzles table, loaded from the collage
  * lab's export with `npm run db:import-collage`. Each dated row is one day's
  * puzzle; undated rows (the old demos) are never shown. They hold answers and
  * TMDB paths, so they stay on the server.

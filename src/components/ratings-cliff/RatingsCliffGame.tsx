@@ -8,8 +8,8 @@ import { GameTopBar } from "@/components/game/GameTopBar";
 import { Poster } from "@/components/game/Poster";
 import { ReelSpinner } from "@/components/game/ReelSpinner";
 import { ResultActions } from "@/components/game/ResultActions";
-import { DailyLeaderboard } from "@/components/leaderboard/DailyLeaderboard";
-import { POINTS } from "@/config/scoring";
+import { TicketStub } from "@/components/game/Ticket";
+import { PlacementChart } from "@/components/placement/PlacementChart";
 import { SITE } from "@/config/site";
 import { localIsoDate } from "@/lib/dates";
 import { ApiError } from "@/lib/game/api";
@@ -21,15 +21,14 @@ import {
   isCorrect,
   isFinished,
   ratingsCliffReducer,
-  ratingsCliffScore,
+  ratingsCliffTicket,
   ratingsCliffShareText,
   type RatingsCliffState,
 } from "@/lib/ratings-cliff/state";
 import type { PublicRatingsCliffBoard } from "@/lib/ratings-cliff/types";
+import { ratingsCliffDays, ratingsCliffStorageKey } from "./days";
 import { HelpDialog } from "./HelpDialog";
 import { RatingsChart } from "./RatingsChart";
-
-export const ratingsCliffStorageKey = (boardId: string) => `ratings-cliff:${boardId}`;
 
 const TITLE = "Ratings Cliff";
 const HELP_SEEN_KEY = "ratings-cliff:help-seen";
@@ -274,7 +273,7 @@ function RoundDots({ state, total, current }: { state: RatingsCliffState; total:
   );
 }
 
-/** The end panel's heading; the score sits beside it. */
+/** The end panel's heading; the ticket sits beside it. */
 function endHeading(right: number, total: number): string {
   if (right === total) return "Perfect run!";
   if (right === 0) return "Off the cliff";
@@ -283,8 +282,6 @@ function endHeading(right: number, total: number): string {
 
 function EndPanel({ board, state }: { board: PublicRatingsCliffBoard; state: RatingsCliffState }) {
   const total = board.rounds.length;
-  const score = ratingsCliffScore(state);
-  const max = total * POINTS.ratingsCliff.perCorrect;
   const right = state.answers.filter(isCorrect).length;
   const headingRef = useRef<HTMLHeadingElement>(null);
 
@@ -296,20 +293,20 @@ function EndPanel({ board, state }: { board: PublicRatingsCliffBoard; state: Rat
       {right === total && <Confetti />}
       <section aria-labelledby="rc-end" className="mt-3 rounded-lg bg-surface p-5 ring-1 ring-ink/15">
         <div className="flex items-start justify-between gap-4">
-          <h2
-            id="rc-end"
-            ref={headingRef}
-            tabIndex={-1}
-            className="font-display text-4xl font-[900] leading-none outline-none"
-          >
-            {endHeading(right, total)}
-          </h2>
-          <p className="shrink-0 text-right">
-            <span data-testid="score" className="block font-display text-[52px] font-[900] leading-[0.85] tabular-nums">
-              {score}
-            </span>
-            <span className="text-xs font-semibold text-ink-soft">of {max}</span>
-          </p>
+          <div className="min-w-0">
+            <h2
+              id="rc-end"
+              ref={headingRef}
+              tabIndex={-1}
+              className="font-display text-4xl font-[900] leading-none outline-none"
+            >
+              {endHeading(right, total)}
+            </h2>
+            <p data-testid="score" className="mt-1.5 text-sm font-semibold text-ink-soft">
+              {right} of {total} right
+            </p>
+          </div>
+          <TicketStub ticket={ratingsCliffTicket(state, total)} />
         </div>
         <ol className="mt-4 flex flex-col gap-2">
           {state.answers.map((a, i) => (
@@ -329,12 +326,14 @@ function EndPanel({ board, state }: { board: PublicRatingsCliffBoard; state: Rat
         <div className="mt-5">
           <ResultActions
             shareText={() => ratingsCliffShareText(ratingsCliffTitle(board.date), state, total)}
+            days={ratingsCliffDays}
+            current={board.date}
             archiveHref={SITE.games.ratingsCliffArchive}
           />
         </div>
-        <DailyLeaderboard
+        <PlacementChart
+          className="mt-5"
           boardId={board.id}
-          date={board.date}
           moves={{ game: "ratings-cliff", picks: state.answers.map((a) => a.option) }}
         />
       </section>

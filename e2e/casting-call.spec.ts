@@ -58,6 +58,8 @@ async function stubTmdbRoutes(page: Page) {
       },
     }),
   );
+  // The server would replay these made-up films against the real TMDB; the chart is checked in placement.spec.ts.
+  await page.route(/\/api\/placement$/, (route) => route.abort());
   await page.route(/\/api\/casting-call\/fixture1\/faces\/\d+\/image$/, (route) =>
     route.fulfill({
       contentType: "image/svg+xml",
@@ -134,21 +136,27 @@ test.describe("with TMDB stubbed", () => {
       await win(page);
 
       await expect(page.getByRole("heading", { name: "That's a wrap!" })).toBeVisible();
-      await expect(page.getByText("All 8 actors in 4 guesses.")).toBeVisible();
+      await expect(page.getByText("All 8 actors in 4 guesses, par 4.")).toBeVisible();
+      await expect(page.getByRole("img", { name: "Golden ticket" })).toBeVisible();
       await expect(crossedOut(page)).toHaveCount(8);
       await expect(page.getByText("8", { exact: true })).toBeVisible();
       await expect(guessBox(page)).toBeDisabled();
       await expect(page.getByText("Best route: 2 films")).toBeVisible();
       await expect(page.getByText("Ada Archer and Ben Bright")).toBeVisible();
       await expect(page.getByRole("button", { name: "Share" })).toBeVisible();
+      // Yesterday's board is the one left to play.
+      await expect(page.getByRole("link", { name: /^Keep playing/ })).toHaveAttribute(
+        "href",
+        /^\/casting-call\/\d{4}-\d{2}-\d{2}$/,
+      );
 
       await page.reload();
       await expect(page.getByRole("heading", { name: "That's a wrap!" })).toBeVisible();
       await expect(crossedOut(page)).toHaveCount(8);
 
-      await page.getByRole("link", { name: "Previous days" }).last().click();
+      await page.getByRole("link", { name: "Previous days" }).click();
       const todayRow = page.getByRole("list").getByRole("link", { name: /Today/ });
-      await expect(todayRow).toContainText("Solved in 4");
+      await expect(todayRow).toContainText("Golden ticket");
       await expect(todayRow).toHaveAttribute("href", "/casting-call");
       await expect(page.getByRole("list").getByRole("link").filter({ hasText: "Play" })).toHaveCount(1);
     },
@@ -206,7 +214,7 @@ test.describe("with TMDB stubbed", () => {
     // The last guess found nobody, so no cross is drawing; coming back to the board draws them all again.
     const drawing = page.locator("svg.ccall-cross-draw");
     await expect(drawing).toHaveCount(0);
-    await page.getByRole("link", { name: "Previous days" }).last().click();
+    await page.getByRole("link", { name: "Previous days" }).click();
     await expect(page).toHaveURL(/archive$/);
     await page.goBack();
     await expect(page.getByRole("heading", { name: "Out of guesses" })).toBeVisible();

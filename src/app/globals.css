@@ -105,7 +105,7 @@ body {
 }
 
 /*
- * Close-Ups. The page is one screen: the stage is a size container, and the
+ * CloseUps. The page is one screen: the stage is a size container, and the
  * board takes the smallest of the stage's width, the height left once the
  * strip, the board's padding and the rows below it are taken off, and 600px.
  * Below 240px it stops shrinking and the page may scroll (landscape phones).
@@ -127,6 +127,11 @@ body {
 /* The result panel (with a two-line title) is taller, so a finished board eases back to make room. */
 .closeups-group[data-over] {
   --board-below: 155px;
+}
+
+/* A daily's result panel also holds the placement chart (5 rows: 132px, and its gap), so the board eases back further. */
+.closeups-group[data-over]:has(#placement-heading) {
+  --board-below: 300px;
 }
 
 /* Labels shrink with the board, so four fit in a row down to the smallest board. */
@@ -352,6 +357,62 @@ body {
 @keyframes reel-spin {
   to {
     rotate: 360deg;
+  }
+}
+
+/*
+ * The home page's game tiles. With a mouse they are bare icons, like the share
+ * card, and a game's details open under its tile on hover or keyboard focus,
+ * with room kept below the row for them. Touch screens have no hover, so there
+ * the name and tag sit under each tile instead.
+ */
+.game-tiles {
+  --tile: clamp(6.5rem, 14vw, 9.5rem);
+}
+
+/* The focus ring follows the rounded tile, not the square link around it and its caption. */
+.game-tile:focus-visible {
+  outline: none;
+}
+
+.game-tile:focus-visible > .game-tile-face {
+  outline: 3px solid var(--ink);
+  outline-offset: 4px;
+}
+
+/* It slides with transform, as Tailwind's translate utilities centre it under the tile. */
+.game-tile-details {
+  opacity: 0;
+  transform: translateY(-4px);
+  transition:
+    opacity 150ms ease-out,
+    transform 150ms ease-out;
+}
+
+.game-tile:hover .game-tile-details,
+.game-tile:focus-visible .game-tile-details {
+  opacity: 1;
+  transform: none;
+}
+
+/* One card at a time: hovering a tile hides the card of the one with focus. */
+.game-tiles:has(.game-tile:hover) .game-tile:not(:hover) .game-tile-details {
+  opacity: 0;
+}
+
+@media (hover: hover) {
+  .game-tiles {
+    padding-bottom: 9.5rem;
+  }
+
+  .game-tile-caption {
+    display: none;
+  }
+}
+
+@media (hover: none) {
+  .game-tile-details {
+    display: none;
   }
 }
 

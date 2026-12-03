@@ -4,11 +4,13 @@ import Link from "next/link";
 import { DayList } from "@/components/ratings-cliff/DayList";
 import { SiteFooter } from "@/components/game/SiteFooter";
 import { SITE } from "@/config/site";
+import { CARDS, pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Ratings Cliff archive | Absolute Cinemadle",
-  description: "Every Ratings Cliff day so far.",
-};
+export const metadata: Metadata = pageMetadata(
+  "Ratings Cliff archive",
+  "Every Ratings Cliff day so far.",
+  CARDS.ratingsCliff,
+);
 
 export default function RatingsCliffArchivePage() {
   return (

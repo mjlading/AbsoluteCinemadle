@@ -48,15 +48,21 @@ test(
     }
 
     await expect(page.getByRole("heading", { name: "Good eye" })).toBeFocused();
-    await expect(page.getByTestId("score")).toHaveText("3");
+    await expect(page.getByTestId("score")).toHaveText("3 of 5 right");
+    await expect(page.getByRole("img", { name: "Bronze ticket" })).toBeVisible();
     await page.getByRole("button", { name: "Share" }).click();
     await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
     // Windows' clipboard turns line breaks into CRLF.
     const copied = (await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r\n", "\n");
-    expect(copied).toMatch(/^Ratings Cliff #\d+ 3\/5\n🟩🟩🟩🟥🟥$/);
+    expect(copied).toMatch(/^Ratings Cliff #\d+ 🥉 Bronze ticket\n🟩🟩🟩🟥🟥$/u);
     expect(copied).not.toContain(ANSWERS[0]);
+    // One press on to the day left to play (yesterday's); the archive stays in the top bar.
     const result = page.getByRole("region", { name: "Good eye" });
-    await expect(result.getByRole("link", { name: "Previous days" })).toHaveAttribute("href", "/ratings-cliff/archive");
+    await expect(result.getByRole("link", { name: /^Keep playing/ })).toHaveAttribute(
+      "href",
+      /^\/ratings-cliff\/\d{4}-\d{2}-\d{2}$/,
+    );
+    await expect(page.getByRole("link", { name: "Previous days" })).toHaveAttribute("href", "/ratings-cliff/archive");
 
     // The page never scrolls sideways.
     expect(

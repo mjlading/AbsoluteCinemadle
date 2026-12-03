@@ -3,11 +3,13 @@ import { Suspense } from "react";
 
 import { CollageGame } from "@/components/collage/CollageGame";
 import { GameShell } from "@/components/collage/GameShell";
+import { CARDS, pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Close-Ups | Absolute Cinemadle",
-  description: "Name the film from close-ups that share one detail.",
-};
+export const metadata: Metadata = pageMetadata(
+  "CloseUps",
+  "Name the film from close-ups that share one detail.",
+  CARDS.closeUps,
+);
 
 /** An earlier day's puzzle, from the archive. */
 export default function CloseUpsDayPage({ params }: PageProps<"/close-ups/[date]">) {

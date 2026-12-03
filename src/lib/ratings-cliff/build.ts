@@ -88,7 +88,7 @@ async function chartOf(details: SeriesDetails, date: string): Promise<Charted | 
 
 /**
  * Series that may not be an answer on `date`: the answers on boards already stored within
- * `days` either side, and any series that is a Close-Ups answer in that window, so a player
+ * `days` either side, and any series that is a CloseUps answer in that window, so a player
  * doesn't meet one show in two games in the same fortnight. Which neighbours exist depends on
  * which days were built first; a day's board, once stored, doesn't change.
  */

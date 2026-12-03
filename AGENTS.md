@@ -2,7 +2,7 @@
 
 Five daily games, each with its own route, code folders and design notes:
 
-- Close-Ups (`/close-ups`, docs/CLOSE-UPS.md): a daily; name the film (or, about one day a week, the TV series) from collages of close-ups that share a keyword.
+- CloseUps (`/close-ups`, docs/CLOSE-UPS.md): a daily; name the film (or, about one day a week, the TV series) from collages of close-ups that share a keyword.
   `/close-ups` is today's puzzle and `/close-ups/archive` lists earlier days; puzzles are curated in `tools/collage-lab` and loaded with `npm run db:import-collage`.
 - Soundbytes (docs/SOUNDBYTES.md): archived on 2026-11-25 (the owner found it not much fun); make no new boards.
   `/soundbytes` redirects to `/soundbytes/archive`, where the boards to 2026-11-23 stay playable; the lab (`tools/soundbytes-lab`) is kept in case it returns.
@@ -13,17 +13,17 @@ Five daily games, each with its own route, code folders and design notes:
 - Warmer (`/warmer`, `src/lib/warmer`): a daily; find a hidden well-known film, with every guess ranked by how alike it is (#1 is the film); hints give a film halfway there, and clues give its decade and genres.
   Similarity is a TF-IDF vector over TMDB keywords, genres, decade and recommendations. The film pool is built on the owner's PC (`npm run warmer:fetch -- 3000`, `npm run warmer:pool`) and loaded with `npm run db:import-warmer`, into one `warmer_pool` row that also holds the secret the daily film is picked with.
 
-A leaderboard (`/leaderboard`, `src/lib/leaderboard`) takes a name after Close-Ups, Casting call and Ratings Cliff and lists everyone's result for that day, plus all-time totals.
-There are no accounts: a name belongs to the first browser's random token, which the player can copy to another device; the server scores each post by replaying the moves against the board. Its UI is a placeholder awaiting a design.
+After CloseUps, Casting call and Ratings Cliff, a placement chart (`src/lib/placement`, `src/components/placement`) shows how everyone who played that day did: one bar per ticket, with the player's own marked.
+Every finished game is recorded without a name, one per browser's random token per day; the server scores it by replaying the moves against the board.
 
 Decisions taken where the owner's briefs are silent live in [ASSUMPTIONS.md](ASSUMPTIONS.md); add to it instead of stopping to ask.
-None of the games has an admin editor; the labs make Close-Ups and Soundbytes content, and Casting call and Ratings Cliff build their own.
-No film or series is used twice across Close-Ups and Soundbytes: the labs' pickers skip the used-films ledger (`tools/used_films.py`, see ASSUMPTIONS.md under "Picking films").
+None of the games has an admin editor; the labs make CloseUps and Soundbytes content, and Casting call and Ratings Cliff build their own.
+No film or series is used twice across CloseUps and Soundbytes: the labs' pickers skip the used-films ledger (`tools/used_films.py`, see ASSUMPTIONS.md under "Picking films").
 
 ## Status
 
 Four games are live (Soundbytes is archived) at absolutecinemadle.fun (Vercel Hobby with a Neon free database; see "Deploy" in README.md).
-Close-Ups needs new content before the last imported day runs out (run 2-3 weeks at a time); Casting call, Ratings Cliff and Warmer fill themselves.
+CloseUps needs new content before the last imported day runs out (run 2-3 weeks at a time); Casting call, Ratings Cliff and Warmer fill themselves.
 The daily cron job (`/api/cron/daily`) needs `CRON_SECRET` set in the Vercel project.
 The labs run side by side on the owner's PC: downloads overlap GPU work, and `tools/gpu_lock.py` keeps one large model on the GPU at a time.
 Collage puzzles, Soundbytes answers and Warmer's pool are TMDB data: rows older than about 5 months (`synced_at`) must be re-exported or deleted.

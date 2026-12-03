@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 
 import { Dialog } from "@/components/ui/Dialog";
 import { RULES } from "@/config/rules";
-import { POINTS } from "@/config/scoring";
 import { BANDS } from "./RatingsChart";
 
 const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
@@ -40,8 +39,8 @@ export function HelpDialog({ open, onClose }: { open: boolean; onClose: () => vo
         <Line tone="bg-ink/8" icon={String(options)}>
           Pick the series from {inWords(options)} names. {capitalised(inWords(rounds))} series a day.
         </Line>
-        <Line tone="bg-[var(--tier-2)] text-on-tape" icon={`+${POINTS.ratingsCliff.perCorrect}`}>
-          A point for each one you get right.
+        <Line tone="bg-[#e9b730] text-[#3d2c00] text-[11px]" icon="No. 1">
+          Get all {inWords(rounds)} for a Golden ticket. Each one missed drops it to Silver, Bronze, then Wooden.
         </Line>
       </ul>
       <button

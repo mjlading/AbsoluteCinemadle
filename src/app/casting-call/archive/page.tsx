@@ -4,11 +4,13 @@ import Link from "next/link";
 import { DayList } from "@/components/casting-call/DayList";
 import { SiteFooter } from "@/components/game/SiteFooter";
 import { SITE } from "@/config/site";
+import { CARDS, pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Casting call archive | Absolute Cinemadle",
-  description: "Every Casting call board so far.",
-};
+export const metadata: Metadata = pageMetadata(
+  "Casting call archive",
+  "Every Casting call board so far.",
+  CARDS.castingCall,
+);
 
 export default function CastingCallArchivePage() {
   return (

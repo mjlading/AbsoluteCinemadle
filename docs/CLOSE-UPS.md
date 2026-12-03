@@ -1,9 +1,9 @@
-# Close-Ups
+# CloseUps
 
-Design notes for Close-Ups, the keyword collage game.
+Design notes for CloseUps, the keyword collage game.
 It is a daily: `/close-ups` is today's puzzle by the player's own date, `/close-ups/<date>` an earlier day's, and `/close-ups/archive` lists every day so far.
 Puzzles are curated in the collage lab, each with a date, and imported into the `collage_puzzles` table; numbers count from `SITE.closeUpsLaunchDate`.
-Rules decided where this file is silent are in [ASSUMPTIONS.md](../ASSUMPTIONS.md) under "Close-Ups".
+Rules decided where this file is silent are in [ASSUMPTIONS.md](../ASSUMPTIONS.md) under "CloseUps".
 
 ## Game
 
@@ -21,12 +21,11 @@ Rules decided where this file is silent are in [ASSUMPTIONS.md](../ASSUMPTIONS.m
 - One "Enhance" per game, free, widens one close-up by 50%.
 - After the game ends, the result panel replaces the guess row, all 4 keywords can be viewed from the strip, and the crops zoom out to their full frames.
 
-## Score
+## Ticket
 
-- Solving on guess _n_ (1 to 4) scores `5 - n`; solving on the first guess adds a bonus of 2, so the scores are 6, 3, 2 and 1.
-- A loss scores 0.
-- The numbers live in `src/config/scoring.ts` (`closeUps`) and `src/config/rules.ts` (`closeUps`).
-- The share text is the puzzle name, the score out of 6 and one square per keyword: red for a used keyword, green for the one solved on, black for one never reached.
+- Solving on guess _n_ (1 to 4, skips counting) earns a Golden, Silver, Bronze or Wooden ticket; a loss earns none.
+- The tiers live in `src/config/scoring.ts` (`TICKET_TIERS`); the score stored for the placement chart still comes from `POINTS.closeUps` there.
+- The share text is the puzzle name, the ticket (`CloseUps #24 🥈 Silver ticket`) and one square per keyword: red for a used keyword, green for the one solved on, black for one never reached.
 
 ## Screen
 

@@ -22,7 +22,7 @@ const right: CollageAction = { type: "guess", text: "A Film", correct: true, ans
 const skip: CollageAction = { type: "skip" };
 const misses = (n: number): CollageAction[] => Array.from({ length: n }, (_, i) => wrong(`Film ${i}`));
 
-describe("Close-Ups state", () => {
+describe("CloseUps state", () => {
   it("starts on the first keyword with 4 guesses and nothing enhanced", () => {
     const state = play();
     expect(currentRound(state)).toBe(0);

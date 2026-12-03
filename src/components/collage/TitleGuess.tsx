@@ -32,7 +32,7 @@ interface TitleGuessProps {
 }
 
 /**
- * Close-Ups' guess box: free text, with TMDB title suggestions as a combobox opening above it.
+ * CloseUps' guess box: free text, with TMDB title suggestions as a combobox opening above it.
  * Picking a suggestion submits it straight away.
  */
 export function TitleGuess({ onGuess, placeholder, mediaType, emptyAction }: TitleGuessProps) {

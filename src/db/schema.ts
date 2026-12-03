@@ -2,7 +2,6 @@ import {
   customType,
   date,
   index,
-  integer,
   jsonb,
   pgTable,
   serial,
@@ -33,7 +32,7 @@ export const collagePuzzles = pgTable("collage_puzzles", {
   name: text("name").notNull(),
   /** Order in the puzzle list. */
   position: smallint("position").notNull(),
-  /** The day this is Close-Ups' daily puzzle (YYYY-MM-DD); undated puzzles (the old demos) are never shown. */
+  /** The day this is CloseUps' daily puzzle (YYYY-MM-DD); undated puzzles (the old demos) are never shown. */
   date: date("date", { mode: "string" }).unique(),
   answer: jsonb("answer").$type<CollagePuzzle["answer"]>().notNull(),
   keywords: jsonb("keywords").$type<CollageKeyword[]>().notNull(),
@@ -104,43 +103,25 @@ export const ratingsCliffBoards = pgTable("ratings_cliff_boards", {
 });
 
 /**
- * Leaderboard names. There are no accounts: the first browser to use a name
- * holds it through a random token kept in its localStorage (only its SHA-256
- * is stored), and the player can copy that token to another device to keep it.
+ * One finished daily per browser and game, with no name: what the placement chart after
+ * each game counts. The browser is its random token kept in localStorage (only its SHA-256
+ * is stored). The score is worked out on the server by replaying the player's moves
+ * against the board (src/lib/placement/replay.ts), never taken from the client.
  */
-export const leaderboardPlayers = pgTable("leaderboard_players", {
-  id: serial("id").primaryKey(),
-  /** The name as the player typed it, tidied (src/lib/leaderboard/names.ts). */
-  name: text("name").notNull(),
-  /** The name folded for comparison, so "Mats" and "mats " are one player. */
-  nameKey: text("name_key").notNull().unique(),
-  tokenHash: text("token_hash").notNull(),
-  createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
-});
-
-/**
- * One finished daily per player and game. The score is worked out on the
- * server by replaying the player's guesses against the board, never taken from the client.
- */
-export const leaderboardEntries = pgTable(
-  "leaderboard_entries",
+export const dailyResults = pgTable(
+  "daily_results",
   {
     id: serial("id").primaryKey(),
-    playerId: integer("player_id")
-      .notNull()
-      .references(() => leaderboardPlayers.id, { onDelete: "cascade" }),
     /** "close-ups", "casting-call" or "ratings-cliff". */
     game: text("game").notNull(),
     date: date("date", { mode: "string" }).notNull(),
+    tokenHash: text("token_hash").notNull(),
     score: smallint("score").notNull(),
-    won: smallint("won").notNull(),
-    /** A short spoiler-free summary for the list, e.g. "3/4" or "8/8 in 5". */
-    summary: text("summary").notNull(),
     /** SHA-256 of the sender's IP, for the submission rate limit only. */
     ipHash: text("ip_hash").notNull(),
     createdAt: timestamp("created_at", { withTimezone: true }).notNull().defaultNow(),
   },
-  (t) => [unique().on(t.playerId, t.game, t.date), index().on(t.game, t.date), index().on(t.ipHash, t.createdAt)],
+  (t) => [unique().on(t.game, t.date, t.tokenHash), index().on(t.ipHash, t.createdAt)],
 );
 
 /**

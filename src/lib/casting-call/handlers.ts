@@ -35,6 +35,7 @@ export function boardResponse(board: CastingCallBoard): Response {
     id: board.id,
     date: board.date,
     faces: faceIds(board).map((id) => ({ id, imageUrl: faceUrl(board, id) })),
+    par: board.groups.length,
   };
   return Response.json(body, { headers: noStore });
 }

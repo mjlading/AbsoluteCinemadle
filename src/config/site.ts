@@ -15,7 +15,7 @@ export const SITE = {
     ratingsCliffArchive: "/ratings-cliff/archive",
     warmer: "/warmer",
   },
-  /** Close-Ups #1 is played on this date; its numbers count up one per day from it. */
+  /** CloseUps #1 is played on this date; its numbers count up one per day from it. */
   closeUpsLaunchDate: "2026-11-10",
   /** Soundbytes #1 is played on this date; its numbers count up one per day from it. */
   soundbytesLaunchDate: "2026-11-10",

@@ -4,11 +4,9 @@ import Link from "next/link";
 import { DayList } from "@/components/collage/DayList";
 import { SiteFooter } from "@/components/game/SiteFooter";
 import { SITE } from "@/config/site";
+import { CARDS, pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Close-Ups archive | Absolute Cinemadle",
-  description: "Every Close-Ups puzzle so far.",
-};
+export const metadata: Metadata = pageMetadata("CloseUps archive", "Every CloseUps puzzle so far.", CARDS.closeUps);
 
 export default function CloseUpsArchivePage() {
   return (

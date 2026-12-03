@@ -259,7 +259,7 @@
 
 /*
  * The tapes are the try counter: a line whose try was spent gets a red marker
- * cross, drawn in like Close-Ups', and the line the film was named on turns gold.
+ * cross, drawn in like CloseUps', and the line the film was named on turns gold.
  */
 .sb-node[data-mark="spent"] .sb-tape {
   padding-right: 6cqi;

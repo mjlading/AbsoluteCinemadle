@@ -1,6 +1,6 @@
 # Absolute Cinemadle
 
-Three film games: Close-Ups (name the film from close-ups that share a keyword), Casting call (name films to cross out a cast) and Soundbytes (name the film by ear).
+Three film games: CloseUps (name the film from close-ups that share a keyword), Casting call (name films to cross out a cast) and Soundbytes (name the film by ear).
 Each game has its design notes in [docs/](docs/), and decisions taken along the way are in [ASSUMPTIONS.md](ASSUMPTIONS.md).
 
 ## Set up
@@ -21,7 +21,7 @@ Casting call needs no import: the first visit to a day without a board builds on
 
 In `.env.local`, the TMDB token is the "API Read Access Token" from your own free TMDB account (Settings → API).
 The game gallery runs at http://localhost:3000.
-Real Close-Ups and Soundbytes puzzles are made on the owner's PC by the labs in `tools/` (see their READMEs); Casting call's boards are built by the server.
+Real CloseUps and Soundbytes puzzles are made on the owner's PC by the labs in `tools/` (see their READMEs); Casting call's boards are built by the server.
 
 On a network that inspects TLS traffic (common on work laptops), Node cannot reach TMDB until it trusts the system's certificates.
 Set `NODE_USE_SYSTEM_CA=1` in your environment (on Windows: `setx NODE_USE_SYSTEM_CA 1`, then open a new terminal).

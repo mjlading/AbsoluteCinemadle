@@ -20,7 +20,7 @@ function ClipsNote() {
  * TMDB attribution, worded as their terms require, a note on the film clips and where to send takedown requests.
  * `wide` lines up with the home page; the default with the game pages.
  * `compact` is one tight row for one-screen games, which also credits what the game shows:
- * film stills (Close-Ups) or film clips (Soundbytes).
+ * film stills (CloseUps) or film clips (Soundbytes).
  */
 export function SiteFooter({
   wide = false,

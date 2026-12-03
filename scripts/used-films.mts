@@ -1,5 +1,5 @@
 /**
- * Adds every film in the database's Close-Ups puzzles and Soundbytes boards to the
+ * Adds every film in the database's CloseUps puzzles and Soundbytes boards to the
  * used-films ledger (.data/used-films.json), which the labs' pickers skip.
  * Run it against production before picking a new batch:
  *
@@ -22,7 +22,7 @@ const db = drizzle(client, { schema });
 const ids = (table: typeof schema.collagePuzzles | typeof schema.soundbytesBoards) =>
   db
     .select({
-      // Soundbytes boards and older Close-Ups puzzles are films.
+      // Soundbytes boards and older CloseUps puzzles are films.
       mediaType: sql<"movie" | "tv">`coalesce(${table.answer}->>'mediaType', 'movie')`,
       tmdbId: sql<number>`(${table.answer}->>'tmdbId')::int`,
     })
@@ -33,4 +33,4 @@ await client.end();
 
 await recordUsedFilms("close-ups", closeUps);
 await recordUsedFilms("soundbytes", soundbytes);
-console.log(`Recorded ${closeUps.length} Close-Ups and ${soundbytes.length} Soundbytes films as used.`);
+console.log(`Recorded ${closeUps.length} CloseUps and ${soundbytes.length} Soundbytes films as used.`);

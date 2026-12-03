@@ -85,6 +85,20 @@
       "when": 1795640136306,
       "tag": "0011_warmer_pool",
       "breakpoints": true
+    },
+    {
+      "idx": 12,
+      "version": "7",
+      "when": 1796308927101,
+      "tag": "0012_daily_results",
+      "breakpoints": true
+    },
+    {
+      "idx": 13,
+      "version": "7",
+      "when": 1796308963310,
+      "tag": "0013_drop_leaderboard_names",
+      "breakpoints": true
     }
   ]
 }

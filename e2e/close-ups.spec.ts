@@ -1,3 +1,4 @@
+import { readFile } from "node:fs/promises";
 import { expect, test, type Locator, type Page } from "@playwright/test";
 
 // The fixture puzzle (e2e/fixtures/keyword-collage.json) stores 5 keywords; the game uses 4 and drops one from
@@ -17,7 +18,7 @@ const history = (page: Page) => page.getByRole("list", { name: "Your guesses" })
 const guessButton = (page: Page) => page.locator("form").getByRole("button");
 const live = (page: Page) => page.getByRole("status");
 const enhance = (page: Page) => page.getByRole("button", { name: "Enhance", exact: true });
-const score = (page: Page) => page.getByTestId("score");
+const ticket = (page: Page) => page.getByTestId("ticket");
 const closeUps = (page: Page, keyword: string) =>
   page.getByRole("img", { name: new RegExp(`^${keyword}, close-up \\d of 4$`) });
 
@@ -117,14 +118,14 @@ test(
     await guess(page, "back to the futur");
     await expect(page.getByRole("heading", { name: ANSWER })).toBeVisible();
     await expect(page.getByText("Got it", { exact: true })).toBeVisible();
-    await expect(score(page)).toHaveText("2");
+    await expect(ticket(page)).toHaveAttribute("data-ticket", "bronze");
     await expect(tab(page, "Food")).toHaveAttribute("data-state", "won");
 
     await page.getByRole("button", { name: "Share" }).click();
     await expect(page.getByRole("button", { name: "Copied" })).toBeVisible();
     // Windows' clipboard turns line breaks into CRLF.
     const copied = (await page.evaluate(() => navigator.clipboard.readText())).replaceAll("\r\n", "\n");
-    expect(copied).toMatch(/^Close-Ups (#\d+ )?2\/6\n🟥🟥🟩⬛$/);
+    expect(copied).toMatch(/^CloseUps (#\d+ )?🥉 Bronze ticket\n🟥🟥🟩⬛$/u);
 
     // Every keyword is viewable now, and its close-ups pull back to the full frames.
     for (const keyword of KEYWORDS) {
@@ -137,20 +138,24 @@ test(
   },
 );
 
-test("the first clue wins 6 with the bonus", async ({ page }) => {
+test("the first clue wins a Golden ticket", async ({ page }) => {
   await openPuzzle(page);
   await guess(page, ANSWER);
   await expect(page.getByRole("heading", { name: ANSWER })).toBeVisible();
   await expect(page.getByText("First clue!")).toBeVisible();
-  await expect(score(page)).toHaveText("6");
-  await expect(page.getByText("+2 first clue")).toBeVisible();
+  await expect(ticket(page)).toHaveAttribute("data-ticket", "gold");
+  await expect(page.getByRole("img", { name: "Golden ticket" })).toBeVisible();
   await expect(page.getByRole("heading", { name: ANSWER })).toBeFocused();
 
-  // The game stays finished, and the archive shows today's score.
+  // The game stays finished; Keep playing goes on to yesterday's puzzle, and the archive shows today's ticket.
   await page.reload();
-  await expect(score(page)).toHaveText("6");
-  await page.getByRole("link", { name: "Previous days" }).last().click();
-  await expect(page.getByRole("listitem").first()).toContainText("6/6");
+  await expect(ticket(page)).toHaveAttribute("data-ticket", "gold");
+  await page.getByRole("link", { name: /^Keep playing/ }).click();
+  await expect(page).toHaveURL(/\/close-ups\/\d{4}-\d{2}-\d{2}$/);
+  // Yesterday's fixture is a series day.
+  await expect(page.getByRole("combobox", { name: /^Name the series/ })).toBeVisible({ timeout: 15_000 });
+  await page.getByRole("link", { name: "Previous days" }).click();
+  await expect(page.getByRole("listitem").first()).toContainText("Golden ticket");
 });
 
 test("four misses lose, and giving up takes two presses", async ({ page }) => {
@@ -169,7 +174,7 @@ test("four misses lose, and giving up takes two presses", async ({ page }) => {
   await page.getByRole("button", { name: "Give up?" }).click();
   await expect(page.getByText("It was", { exact: true })).toBeVisible();
   await expect(page.getByRole("heading", { name: ANSWER })).toBeVisible();
-  await expect(score(page)).toHaveText("0");
+  await expect(ticket(page)).toHaveAttribute("data-ticket", "none");
 });
 
 test("a repeated guess costs nothing, a reload mid-game resumes, and an old saved game is ignored", async ({
@@ -439,4 +444,15 @@ test("a series day says so, suggests series, and only a series id can solve it",
   await expect(page.getByText("TV series", { exact: true })).toHaveCount(0);
   await guessBox(page).fill("back");
   await expect.poll(() => searches.at(-1)).not.toContain("type=tv");
+});
+
+test("the share preview is drawn from today's close-ups", async ({ page, request }) => {
+  await page.goto("/close-ups");
+  const url = await page.locator('meta[property="og:image"]').getAttribute("content");
+  expect(url).toMatch(/\/close-ups\/opengraph-image/);
+  const response = await request.get(new URL(url!).pathname);
+  expect(response.headers()["content-type"]).toBe("image/png");
+  // The plain card is what a day without a puzzle (or a failed picture) gets instead.
+  const fallback = await readFile("src/lib/collage/share-card/fallback.png");
+  expect(Buffer.compare(await response.body(), fallback)).not.toBe(0);
 });

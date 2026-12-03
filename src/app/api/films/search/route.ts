@@ -6,7 +6,7 @@ const MAX_SUGGESTIONS = 8;
 
 /**
  * Title suggestions for the guess boxes: films, or TV series with `?type=tv`
- * (Close-Ups on a series day). Results only echo what the player typed, so
+ * (CloseUps on a series day). Results only echo what the player typed, so
  * they reveal nothing; TMDB lookups are cached on the server.
  */
 export async function GET(request: Request) {

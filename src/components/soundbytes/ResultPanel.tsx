@@ -3,7 +3,7 @@
 import Image from "next/image";
 import { useEffect, useRef } from "react";
 
-import { ResultActions } from "@/components/game/ResultActions";
+import { KeepPlaying, ShareButton } from "@/components/game/ResultActions";
 import { SITE } from "@/config/site";
 import { soundbytesTitle } from "@/lib/soundbytes/day";
 import { lineMarks, wonOnLine, type SoundbytesState } from "@/lib/soundbytes/state";
@@ -85,7 +85,11 @@ export function ResultPanel({ board, state }: { board: PublicSoundbytesBoard; st
           </p>
         </div>
       </div>
-      <ResultActions shareText={() => soundbytesShareText(board, state)} archiveHref={SITE.games.soundbytesArchive} />
+      {/* Archived: no new days, so the way on is the archive itself. */}
+      <div className="flex gap-2">
+        <KeepPlaying next={null} archiveHref={SITE.games.soundbytesArchive} />
+        <ShareButton shareText={() => soundbytesShareText(board, state)} />
+      </div>
     </section>
   );
 }
