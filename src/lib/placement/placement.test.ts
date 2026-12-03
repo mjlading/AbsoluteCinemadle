@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { replayCastingCall, replayCloseUps, replayRatingsCliff } from "./replay";
-import { placementBars, placementLine, placementResults } from "./results";
+import { placementBars, placementLine, placementResults, ticketForScore } from "./results";
 import { PLACEMENT_GAMES, type PlacementBar } from "./types";
 
 describe("replay", () => {
@@ -63,7 +63,7 @@ describe("placement bars", () => {
     expect(byLabel("casting-call", "2/8")).toBe(replayCastingCall([["0", "1"]], true, 8));
   });
 
-  it("counts players into the bars, leaving the rest empty", () => {
+  it("counts players into one bar per ticket, leaving the rest empty", () => {
     const bars = placementBars(
       "ratings-cliff",
       new Map([
@@ -72,14 +72,48 @@ describe("placement bars", () => {
         [0, 4],
       ]),
     );
-    expect(bars.map((b) => [b.label, b.count])).toEqual([
-      ["5/5", 3],
-      ["4/5", 0],
-      ["3/5", 0],
-      ["2/5", 1],
-      ["1/5", 0],
-      ["0/5", 4],
+    expect(bars.map((b) => [b.ticket, b.count])).toEqual([
+      ["gold", 3],
+      ["silver", 0],
+      ["bronze", 0],
+      ["wood", 1],
+      [null, 4],
     ]);
+  });
+});
+
+describe("tickets", () => {
+  it("steps down a tier per clue in CloseUps and per series missed in Ratings Cliff", () => {
+    expect(placementResults("close-ups").map((r) => r.ticket)).toEqual(["gold", "silver", "bronze", "wood", null]);
+    expect(placementResults("ratings-cliff").map((r) => r.ticket)).toEqual([
+      "gold",
+      "silver",
+      "bronze",
+      "wood",
+      null,
+      null,
+    ]);
+  });
+
+  it("counts Casting call's guesses over the board's par, and gives none for a loss", () => {
+    const won = (par: number) => placementResults("casting-call", par).filter((r) => r.label.startsWith("8/8"));
+    expect(won(3).map((r) => r.ticket)).toEqual([null, null, "gold", "silver", "bronze", "wood"]);
+    expect(won(4).map((r) => r.ticket)).toEqual([null, null, null, "gold", "silver", "bronze"]);
+    expect(placementResults("casting-call", 3).find((r) => r.label === "7/8")?.ticket).toBeNull();
+    expect(
+      ticketForScore(
+        "casting-call",
+        replayCastingCall(
+          [
+            ["0", "1", "2", "3"],
+            ["4", "5", "6", "7"],
+          ],
+          false,
+          8,
+        )!,
+        3,
+      ),
+    ).toBe(null);
   });
 });
 
@@ -88,16 +122,16 @@ describe("placement line", () => {
     placementBars("ratings-cliff", new Map(Object.entries(counts).map(([s, n]) => [Number(s), n])));
 
   it("says how many other players did worse, floored", () => {
-    // Me at 4 among 7 others: 5 lower (3 + 2), 1 the same, 1 higher.
-    expect(placementLine(bars({ 5: 1, 4: 2, 2: 3, 0: 2 }), 4)).toBe("Better than 71% of players");
-    expect(placementLine(bars({ 5: 1, 0: 9 }), 5)).toBe("Better than 100% of players");
-    expect(placementLine(bars({ 5: 9, 0: 1 }), 0)).toBe("Better than 0% of players");
+    // Me on silver (4 right) among 7 others: 5 lower (3 wood + 2 none), 1 the same, 1 higher.
+    expect(placementLine(bars({ 5: 1, 4: 2, 2: 3, 0: 2 }), "silver")).toBe("Better than 71% of players");
+    expect(placementLine(bars({ 5: 1, 0: 9 }), "gold")).toBe("Better than 100% of players");
+    expect(placementLine(bars({ 5: 9, 0: 1 }), null)).toBe("Better than 0% of players");
     // One lower player among many still shows as some.
-    expect(placementLine(bars({ 5: 300, 3: 1, 1: 1 }), 3)).toBe("Better than 1% of players");
+    expect(placementLine(bars({ 5: 300, 3: 1, 1: 1 }), "bronze")).toBe("Better than 1% of players");
   });
 
   it("has its own words for the first player and for a tie with everyone", () => {
-    expect(placementLine(bars({ 3: 1 }), 3)).toBe("You're the first to finish this one.");
-    expect(placementLine(bars({ 5: 4 }), 5)).toBe("Same as everyone else so far.");
+    expect(placementLine(bars({ 3: 1 }), "bronze")).toBe("You're the first to finish this one.");
+    expect(placementLine(bars({ 5: 4 }), "gold")).toBe("Same as everyone else so far.");
   });
 });

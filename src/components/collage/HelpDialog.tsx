@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 
 import { Dialog } from "@/components/ui/Dialog";
 import { RULES } from "@/config/rules";
-import { POINTS } from "@/config/scoring";
 
 const NUMBER_WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten"];
 const inWords = (n: number) => NUMBER_WORDS[n] ?? String(n);
@@ -13,7 +12,6 @@ const capitalised = (s: string) => s[0].toUpperCase() + s.slice(1);
 /** The only rules text in the game: three short lines, opened by the `?` button and on a first visit. */
 export function HelpDialog({ open, onClose }: { open: boolean; onClose: () => void }) {
   const { tilesPerCollage, keywordsPerPuzzle } = RULES.closeUps;
-  const bonus = POINTS.closeUps.firstClueBonus;
   return (
     <Dialog
       open={open}
@@ -43,8 +41,8 @@ export function HelpDialog({ open, onClose }: { open: boolean; onClose: () => vo
         >
           Every miss or skip opens the next keyword. {capitalised(inWords(keywordsPerPuzzle))} in all.
         </Line>
-        <Line tone="bg-[var(--tier-2)] text-on-tape text-[13px]" icon={`+${bonus}`}>
-          Points are the guesses you have left, +{bonus} for the first clue.
+        <Line tone="bg-[#e9b730] text-[#3d2c00] text-[11px]" icon="No. 1">
+          Name it on the first clue for a Golden ticket. Each miss or skip drops it to Silver, Bronze, then Wooden.
         </Line>
       </ul>
       <button

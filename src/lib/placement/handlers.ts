@@ -11,7 +11,7 @@ import { errorResponse, parseJsonBody } from "@/lib/http";
 import { getBoard as getRatingsBoard } from "@/lib/ratings-cliff/source";
 import { getMovieWithCast } from "@/lib/tmdb/cached";
 import { replayCastingCall, replayCloseUps, replayRatingsCliff } from "./replay";
-import { placementBars } from "./results";
+import { placementBars, ticketForScore } from "./results";
 import { clientIp, recordResult, scoreCounts } from "./store";
 import type { Placement } from "./types";
 
@@ -44,7 +44,8 @@ const SubmitBody = z.object({
   moves: Moves,
 });
 
-type Replayed = { date: string; score: number | null } | null;
+/** `par` matters only to Casting call: the board's fewest films to clear it. */
+type Replayed = { date: string; score: number | null; par?: number } | null;
 
 /** The board the moves were played on, and the score they make there; null when there is no such board. */
 async function replay(boardId: string, moves: z.infer<typeof Moves>): Promise<Replayed> {
@@ -66,7 +67,11 @@ async function replay(boardId: string, moves: z.infer<typeof Moves>): Promise<Re
         const cast = new Set(film.cast.map((c) => c.personId));
         return board.personIds.flatMap((personId, i) => (cast.has(personId) ? [String(i)] : []));
       });
-      return { date: board.date, score: replayCastingCall(faces, moves.timedOut, board.personIds.length) };
+      return {
+        date: board.date,
+        score: replayCastingCall(faces, moves.timedOut, board.personIds.length),
+        par: board.groups.length,
+      };
     }
     case "ratings-cliff": {
       const board = await getRatingsBoard(boardId);
@@ -109,6 +114,9 @@ export async function placementResponse(request: Request): Promise<Response> {
   const counts = await scoreCounts(game, replayed.date);
   // Over the network's limit the game isn't saved, but the player still sees where it would place.
   if (!outcome.saved) counts.set(outcome.mine, (counts.get(outcome.mine) ?? 0) + 1);
-  const placement: Placement = { bars: placementBars(game, counts), mine: outcome.mine };
+  const placement: Placement = {
+    bars: placementBars(game, counts, replayed.par),
+    mine: ticketForScore(game, outcome.mine, replayed.par),
+  };
   return Response.json(placement, { headers: noStore });
 }

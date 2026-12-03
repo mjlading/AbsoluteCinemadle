@@ -186,7 +186,18 @@ Each entry says what was decided and why, so it can be revisited.
   The owner chose to drop `/leaderboard` (it redirects home), the all-time totals, names and the code to carry a name to another device; migration 0012 kept the old results without names, 0013 dropped the name tables.
 - Every finished game is recorded with no prompt, under the browser's random token (the named leaderboard's own, so browsers that posted there aren't counted twice); a browser's first finished game each day is the one that counts, even if it plays the day again.
 - Archive days are recorded and charted too: the chart is "everyone who played that day", whenever they played it.
-- There is one bar per result a game can end with, best first, even results few reach (Casting call's "8/8 in 1"), so a chart's shape compares across days. Bars group by the stored score, which is unique per result; a unit test keeps it so if point values change.
+- There is one bar per ticket, best first, then one for no ticket, so a chart's shape compares across days and games.
+  The server still stores a score per game, unique per result; `src/lib/placement/results.ts` maps each score to its ticket (Casting call's through the board's par), so old rows chart too.
+
+## Tickets
+
+- On 2026-12-03 the owner replaced points with tickets, which are easier to picture in a chart than an arbitrary number: Golden, Silver, Bronze and Wooden, numbered No. 1 to No. 4 on the stub.
+- Every daily uses one rule: a perfect game earns gold, each step short of it a tier lower, and a loss (or more than three steps) earns none.
+  The steps are misses and skips in CloseUps, series missed in Ratings Cliff, and guesses over par in Casting call.
+- Casting call counts from par (the board's group count) rather than a fixed number of guesses, since a 2+2+2+2 board can't be cleared in fewer than 4 and would otherwise never give gold.
+  Par is sent with the board; it says how many films the route takes, not which.
+- The owner said "Wood Ticket"; the cards say "Wooden ticket" to match "Golden".
+- Casting call games saved before tickets have no par, so the archive still says "Solved in N" for them.
 - The line is "Better than N% of players": the share of the other players with a lower score, floored, and at least 1% once anyone did worse. Ties count as not beaten. Alone it says the player is the first to finish; tied with everyone, "Same as everyone else so far."
 - A network over its hourly limit (60 new results) still sees the chart with its game counted once, but the game isn't saved.
 - The owner is weighing tiered "ticket" results (Gold/Silver/Bronze/Paper); if they come, the bars can regroup the stored scores into tickets without a migration.

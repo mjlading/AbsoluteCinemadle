@@ -11,9 +11,9 @@ Rules decided where the owner is silent are in [ASSUMPTIONS.md](../ASSUMPTIONS.m
 - A board is five TV series, one at a time, each shown only as a grid of its episode ratings: a column per season, a row per episode, each cell printing its TMDB rating on a colour for its band (9+, 8.5+, 8+, 7+, 6+, under 6).
   Under the grid: "N seasons, M rated episodes".
 - The player picks the series from four names. Each round is picked once; the reveal names the series with its years and one line from the numbers (its best and worst episodes, and a final season that sank or a peak, when there is one).
-- One point per series named right, so 0 to 5.
+- All five right earns a Golden ticket, and each one missed a tier lower (Silver, Bronze, Wooden); missing four or five earns none.
 - The end panel lists all five with a green or red square, then the same Keep playing and Share buttons as the other games.
-  Share copies `Ratings Cliff #8 3/5` and one square per series (green right, red wrong).
+  Share copies `Ratings Cliff #8 🥉 Bronze ticket` and one square per series (green right, red wrong).
 - A `?` dialog explains it in three lines and opens by itself on a first visit (remembered under `ratings-cliff:help-seen`).
 
 ## Boards

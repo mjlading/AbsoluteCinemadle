@@ -4,6 +4,8 @@ export interface PublicCastingBoard {
   /** The day it is the daily board (YYYY-MM-DD). */
   date: string;
   faces: { id: string; imageUrl: string }[];
+  /** The fewest films that clear the board (one per group), which sets the ticket a win earns. */
+  par: number;
 }
 
 /** A day with a board, for the archive. */

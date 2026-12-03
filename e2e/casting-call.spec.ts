@@ -136,7 +136,8 @@ test.describe("with TMDB stubbed", () => {
       await win(page);
 
       await expect(page.getByRole("heading", { name: "That's a wrap!" })).toBeVisible();
-      await expect(page.getByText("All 8 actors in 4 guesses.")).toBeVisible();
+      await expect(page.getByText("All 8 actors in 4 guesses, par 4.")).toBeVisible();
+      await expect(page.getByRole("img", { name: "Golden ticket" })).toBeVisible();
       await expect(crossedOut(page)).toHaveCount(8);
       await expect(page.getByText("8", { exact: true })).toBeVisible();
       await expect(guessBox(page)).toBeDisabled();
@@ -155,7 +156,7 @@ test.describe("with TMDB stubbed", () => {
 
       await page.getByRole("link", { name: "Previous days" }).click();
       const todayRow = page.getByRole("list").getByRole("link", { name: /Today/ });
-      await expect(todayRow).toContainText("Solved in 4");
+      await expect(todayRow).toContainText("Golden ticket");
       await expect(todayRow).toHaveAttribute("href", "/casting-call");
       await expect(page.getByRole("list").getByRole("link").filter({ hasText: "Play" })).toHaveCount(1);
     },

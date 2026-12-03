@@ -1,7 +1,8 @@
 import { SITE } from "@/config/site";
 import { fetchCastingCallDays } from "@/lib/casting-call/api";
 import { castingCallNumber } from "@/lib/casting-call/day";
-import type { CastingCallState } from "@/lib/casting-call/state";
+import { castingTicket, type CastingCallState } from "@/lib/casting-call/state";
+import { ticketName } from "@/lib/game/tickets";
 import { localIsoDate } from "@/lib/dates";
 import type { ArchiveDay } from "@/lib/game/days";
 import { readJson } from "@/lib/game/storage";
@@ -27,7 +28,9 @@ export async function castingCallDays(): Promise<ArchiveDay[]> {
           : state.status === "playing"
             ? "In progress"
             : state.status === "won"
-              ? `Solved in ${state.guesses.length}`
+              ? state.par
+                ? ticketName(castingTicket(state))
+                : `Solved in ${state.guesses.length}`
               : "Missed",
       };
     });

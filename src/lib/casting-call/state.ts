@@ -1,4 +1,5 @@
 import { RULES } from "@/config/rules";
+import { ticketFor, ticketShareText } from "@/lib/game/tickets";
 import type { CastingGuessResult, FoundFace } from "./types";
 
 export type CastingStatus = "ready" | "playing" | "won" | "lost";
@@ -15,10 +16,12 @@ export interface CastingCallState {
   deadline: number | null;
   /** The game was lost to the clock, not by running out of guesses. */
   timedOut: boolean;
+  /** The board's fewest films to clear it, which sets the ticket; kept from Start (games saved before tickets lack it). */
+  par?: number;
 }
 
 export type CastingCallAction =
-  | { type: "start"; now: number; faces: FoundFace[] }
+  | { type: "start"; now: number; faces: FoundFace[]; par?: number }
   /** `now` is when the film was submitted, so time spent checking it isn't charged to the player. */
   | { type: "guess"; now: number; result: CastingGuessResult }
   | { type: "timeUp" };
@@ -40,7 +43,7 @@ export function castingCallReducer(faceCount: number = RULES.castingCall.faceCou
       case "start": {
         if (state.status !== "ready") return state;
         const names = Object.fromEntries(action.faces.map((f) => [f.faceId, f.name]));
-        return { ...state, status: "playing", names, deadline: action.now + TIME_LIMIT_MS };
+        return { ...state, status: "playing", names, deadline: action.now + TIME_LIMIT_MS, par: action.par };
       }
       case "timeUp":
         return state.status === "playing" ? { ...state, status: "lost", timedOut: true } : state;
@@ -65,6 +68,10 @@ export function castingCallReducer(faceCount: number = RULES.castingCall.faceCou
 export const alreadyGuessed = (state: CastingCallState, tmdbId: number) =>
   state.guesses.some((g) => g.film.tmdbId === tmdbId);
 
+/** The ticket a win earns: gold in par (the board's fewest films), a tier down per guess over it; none for a loss or without a par. */
+export const castingTicket = (state: CastingCallState, par: number | undefined = state.par) =>
+  ticketFor(state.status === "won" && par ? state.guesses.length - par : null);
+
 export const guessesLeft = (state: CastingCallState) => RULES.castingCall.maxGuesses - state.guesses.length;
 
 /** Milliseconds left on the bar; a full bar before Start. */
@@ -80,21 +87,20 @@ export function newlyCrossed(state: CastingCallState, guessIndex: number): strin
 }
 
 /**
- * The share text: the day's title and guesses used ("X" for a loss), then one row per film,
- * as wide as the board has faces, that builds up as Wordle's does: a green square for every
- * actor crossed out so far, and the grey of an unused square for the rest. A film that crossed
- * out nobody new repeats the row above it.
+ * The share text: the day's title and ticket, then one row per film, as wide as the board has
+ * faces, that builds up as Wordle's does: a green square for every actor crossed out so far, and
+ * the grey of an unused square for the rest. A film that crossed out nobody new repeats the row above it.
  */
 export function castingShareText(
   title: string,
   state: CastingCallState,
   faceCount: number = RULES.castingCall.faceCount,
+  par: number | undefined = state.par,
 ): string {
   let crossed = 0;
   const rows = state.guesses.map((_, i) => {
     crossed += newlyCrossed(state, i).length;
     return "🟩".repeat(crossed) + "⬛".repeat(Math.max(0, faceCount - crossed));
   });
-  const result = state.status === "won" ? state.guesses.length : "X";
-  return `${title} ${result}/${RULES.castingCall.maxGuesses}\n${rows.join("\n")}`;
+  return `${title} ${ticketShareText(castingTicket(state, par))}\n${rows.join("\n")}`;
 }

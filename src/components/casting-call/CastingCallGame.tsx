@@ -10,6 +10,7 @@ import { Confetti } from "@/components/game/Confetti";
 import { GameTopBar } from "@/components/game/GameTopBar";
 import { ReelSpinner } from "@/components/game/ReelSpinner";
 import { ResultActions } from "@/components/game/ResultActions";
+import { TicketStub } from "@/components/game/Ticket";
 import { PlacementChart } from "@/components/placement/PlacementChart";
 import { RULES } from "@/config/rules";
 import { SITE } from "@/config/site";
@@ -24,6 +25,7 @@ import {
   alreadyGuessed,
   castingCallReducer,
   castingShareText,
+  castingTicket,
   guessesLeft,
   initialCastingCallState,
   msLeft,
@@ -163,7 +165,7 @@ function CastingCallPlay({ board }: { board: PublicCastingBoard }) {
     setFeedback(null);
     try {
       const { faces } = await fetchCastingSolution(board.id);
-      dispatch({ type: "start", now: Date.now(), faces });
+      dispatch({ type: "start", now: Date.now(), faces, par: board.par });
     } catch {
       setFeedback({ id: Date.now(), kind: "miss", message: "The names couldn't be loaded. Try again." });
     } finally {
@@ -432,18 +434,23 @@ function EndPanel({ board, state }: { board: PublicCastingBoard; state: CastingC
   const total = board.faces.length;
   return (
     <section aria-labelledby="ccall-end" className="mt-5 rounded-lg bg-surface p-5 ring-1 ring-ink/15">
-      <h2 id="ccall-end" className="font-display text-4xl font-[900] leading-none">
-        {won ? "That's a wrap!" : state.timedOut ? "Time's up" : "Out of guesses"}
-      </h2>
-      <p className="mt-2 leading-snug">
-        {won
-          ? `All ${total} actors in ${used} ${used === 1 ? "guess" : "guesses"}.`
-          : `You found ${state.crossed.length} of ${total}. Better luck next time!`}
-      </p>
+      <div className="flex items-start justify-between gap-4">
+        <div className="min-w-0">
+          <h2 id="ccall-end" className="font-display text-4xl font-[900] leading-none">
+            {won ? "That's a wrap!" : state.timedOut ? "Time's up" : "Out of guesses"}
+          </h2>
+          <p className="mt-2 leading-snug">
+            {won
+              ? `All ${total} actors in ${used} ${used === 1 ? "guess" : "guesses"}, par ${board.par}.`
+              : `You found ${state.crossed.length} of ${total}. Better luck next time!`}
+          </p>
+        </div>
+        <TicketStub ticket={castingTicket(state, board.par)} />
+      </div>
       <BestRoute board={board} names={state.names} />
       <div className="mt-5">
         <ResultActions
-          shareText={() => castingShareText(castingCallTitle(board.date), state, board.faces.length)}
+          shareText={() => castingShareText(castingCallTitle(board.date), state, board.faces.length, board.par)}
           days={castingCallDays}
           current={board.date}
           archiveHref={SITE.games.castingCallArchive}

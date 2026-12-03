@@ -42,12 +42,12 @@ test(
     await finishRatingsCliff(page);
     const chart = page.getByRole("region", { name: "How everyone did" });
     await expect(chart).toContainText(/Better than \d+% of players/);
-    const rows = chart.getByRole("list", { name: "Results, best first" }).getByRole("listitem");
-    await expect(rows).toHaveCount(6);
-    await expect(rows.first()).toContainText("5/5");
+    const rows = chart.getByRole("list", { name: "Tickets, best first" }).getByRole("listitem");
+    await expect(rows).toHaveCount(5);
+    await expect(rows.first()).toContainText("Golden");
     await expect(rows.first()).toContainText("You");
     await expect(rows.filter({ hasText: "You" })).toHaveCount(1);
-    await expect(rows.last()).toContainText(/0\/5\s*([2-9]|\d{2,}) players/);
+    await expect(rows.last()).toContainText(/None\s*([2-9]|\d{2,}) players/);
     await expect(chart.getByRole("paragraph").filter({ hasText: /^\d+ players$/ })).toBeVisible();
     // Nothing to fill in: no name box, no post button.
     await expect(chart.getByRole("textbox")).toHaveCount(0);
@@ -67,9 +67,9 @@ test(
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ boardId, token, moves }),
       });
-      return (await response.json()) as { mine: number };
+      return (await response.json()) as { mine: string | null };
     }, id);
-    expect(replayed.mine).toBe(5);
+    expect(replayed.mine).toBe("gold");
   },
 );
 
@@ -86,8 +86,14 @@ test("the server scores the moves itself and refuses an unfinished game", async 
   const response = await post(["x", "y", "z", "w", "v"]);
   expect(response.status()).toBe(200);
   const placement = await response.json();
-  expect(placement.mine).toBe(0);
-  expect(placement.bars.map((b: { label: string }) => b.label)).toEqual(["5/5", "4/5", "3/5", "2/5", "1/5", "0/5"]);
+  expect(placement.mine).toBeNull();
+  expect(placement.bars.map((b: { ticket: string | null }) => b.ticket)).toEqual([
+    "gold",
+    "silver",
+    "bronze",
+    "wood",
+    null,
+  ]);
 });
 
 test("the old leaderboard page sends players home", async ({ page }) => {

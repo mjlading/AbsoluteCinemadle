@@ -34,8 +34,8 @@ describe("ratings cliff state", () => {
     expect(reduce(s, { type: "answered", round: 2, answer: answer("x", "x") })).toBe(s);
   });
 
-  it("shares marks only", () => {
+  it("shares the ticket, a tier down per series missed, and the marks", () => {
     const s = { answers: [answer("a", "a"), answer("b", "c")], advanced: 2 };
-    expect(ratingsCliffShareText("Ratings Cliff #6", s, 2)).toBe("Ratings Cliff #6 1/2\n🟩🟥");
+    expect(ratingsCliffShareText("Ratings Cliff #6", s, 2)).toBe("Ratings Cliff #6 🥈 Silver ticket\n🟩🟥");
   });
 });

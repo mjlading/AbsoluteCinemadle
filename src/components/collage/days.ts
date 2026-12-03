@@ -1,7 +1,8 @@
 import { SITE } from "@/config/site";
 import { fetchCollageDays } from "@/lib/collage/api";
 import { closeUpsNumber } from "@/lib/collage/day";
-import { collageScore, maxCollageScore, type CollageState } from "@/lib/collage/state";
+import { collageTicket, type CollageState } from "@/lib/collage/state";
+import { ticketName } from "@/lib/game/tickets";
 import { localIsoDate } from "@/lib/dates";
 import type { ArchiveDay } from "@/lib/game/days";
 import { readJson } from "@/lib/game/storage";
@@ -26,7 +27,7 @@ export async function closeUpsDays(): Promise<ArchiveDay[]> {
           : state.status === "playing"
             ? "In progress"
             : state.status === "won"
-              ? `${collageScore(state)}/${maxCollageScore()}`
+              ? ticketName(collageTicket(state))
               : "Missed",
       };
     });

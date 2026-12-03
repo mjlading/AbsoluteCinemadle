@@ -4,7 +4,8 @@ import type { ArchiveDay } from "@/lib/game/days";
 import { readJson } from "@/lib/game/storage";
 import { fetchRatingsCliffDays } from "@/lib/ratings-cliff/api";
 import { ratingsCliffNumber } from "@/lib/ratings-cliff/day";
-import { correctCount, isFinished, type RatingsCliffState } from "@/lib/ratings-cliff/state";
+import { isFinished, ratingsCliffTicket, type RatingsCliffState } from "@/lib/ratings-cliff/state";
+import { ticketName } from "@/lib/game/tickets";
 
 export const ratingsCliffStorageKey = (boardId: string) => `ratings-cliff:${boardId}`;
 
@@ -23,7 +24,11 @@ export async function ratingsCliffDays(): Promise<ArchiveDay[]> {
         href: d.date === today ? SITE.games.ratingsCliff : `${SITE.games.ratingsCliff}/${d.date}`,
         number: ratingsCliffNumber(d.date),
         finished,
-        mark: !started ? "Play" : !finished ? "In progress" : `${correctCount(state)} of ${state.answers.length} right`,
+        mark: !started
+          ? "Play"
+          : !finished
+            ? "In progress"
+            : ticketName(ratingsCliffTicket(state, state.answers.length)),
       };
     });
 }

@@ -1,5 +1,5 @@
 import { RULES } from "@/config/rules";
-import { POINTS } from "@/config/scoring";
+import { ticketFor, ticketShareText } from "@/lib/game/tickets";
 import type { RatingsCliffGuessResult } from "./types";
 
 /*
@@ -44,10 +44,12 @@ export const isFinished = (state: RatingsCliffState, rounds: number = RULES.rati
 
 export const correctCount = (state: RatingsCliffState) => state.answers.filter(isCorrect).length;
 
-export const ratingsCliffScore = (state: RatingsCliffState) => correctCount(state) * POINTS.ratingsCliff.perCorrect;
+/** The ticket a finished day earns: gold for every series right, a tier down for each one missed; none past wooden. */
+export const ratingsCliffTicket = (state: RatingsCliffState, rounds: number = RULES.ratingsCliff.rounds) =>
+  ticketFor(rounds - correctCount(state));
 
 /**
- * Spoiler-free share text, like the other games': the day's title and score,
+ * Spoiler-free share text, like the other games': the day's title and ticket,
  * then a square per series (green right, red wrong).
  */
 export function ratingsCliffShareText(
@@ -56,5 +58,5 @@ export function ratingsCliffShareText(
   rounds: number = RULES.ratingsCliff.rounds,
 ): string {
   const marks = state.answers.map((a) => (isCorrect(a) ? "🟩" : "🟥")).join("");
-  return `${title} ${ratingsCliffScore(state)}/${rounds * POINTS.ratingsCliff.perCorrect}\n${marks}`;
+  return `${title} ${ticketShareText(ratingsCliffTicket(state, rounds))}\n${marks}`;
 }

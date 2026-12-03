@@ -1,3 +1,5 @@
+import type { Ticket } from "@/lib/game/tickets";
+
 export const PLACEMENT_GAMES = ["close-ups", "casting-call", "ratings-cliff"] as const;
 export type PlacementGame = (typeof PLACEMENT_GAMES)[number];
 
@@ -7,17 +9,15 @@ export interface ReplayedResult {
   won: boolean;
 }
 
-/** One bar of the chart: a result a game can end with, and how many players ended there. */
+/** One bar of the chart: a ticket (null for none), and how many players ended with it. */
 export interface PlacementBar {
-  score: number;
-  /** Spoiler-free, e.g. "Clue 2", "8/8 in 5", "4/5". */
-  label: string;
+  ticket: Ticket | null;
   count: number;
 }
 
-/** How everyone who played one daily did, best result first, and this browser's own result. */
+/** How everyone who played one daily did, best ticket first, and this browser's own ticket. */
 export interface Placement {
   bars: PlacementBar[];
-  /** This browser's score: the first game it finished that day. */
-  mine: number;
+  /** This browser's ticket: from the first game it finished that day. */
+  mine: Ticket | null;
 }
