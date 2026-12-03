@@ -191,13 +191,13 @@ Each entry says what was decided and why, so it can be revisited.
 
 ## Tickets
 
-- On 2026-12-03 the owner replaced points with tickets, which are easier to picture in a chart than an arbitrary number: Golden, Silver, Bronze and Wooden, numbered No. 1 to No. 4 on the stub.
+- On 2026-12-03 the owner replaced points with tickets, which are easier to picture in a chart than an arbitrary number: Golden, Silver, Bronze and Wooden, shown as small tilted stubs with only their number on them (1 is gold); the owner asked for less text.
 - Every daily uses one rule: a perfect game earns gold, each step short of it a tier lower, and a loss (or more than three steps) earns none.
   The steps are misses and skips in CloseUps, series missed in Ratings Cliff, and guesses over par in Casting call.
 - Casting call counts from par (the board's group count) rather than a fixed number of guesses, since a 2+2+2+2 board can't be cleared in fewer than 4 and would otherwise never give gold.
   Par is sent with the board; it says how many films the route takes, not which.
 - The owner said "Wood Ticket"; the cards say "Wooden ticket" to match "Golden".
 - Casting call games saved before tickets have no par, so the archive still says "Solved in N" for them.
-- The line is "Better than N% of players": the share of the other players with a lower score, floored, and at least 1% once anyone did worse. Ties count as not beaten. Alone it says the player is the first to finish; tied with everyone, "Same as everyone else so far."
+- The chart has no heading, player count or sentence ("Better than N% of players" was dropped on 2026-12-03 at the owner's request): the bars and the "You" mark say it.
 - A network over its hourly limit (60 new results) still sees the chart with its game counted once, but the game isn't saved.
 - The owner is weighing tiered "ticket" results (Gold/Silver/Bronze/Paper); if they come, the bars can regroup the stored scores into tickets without a migration.
