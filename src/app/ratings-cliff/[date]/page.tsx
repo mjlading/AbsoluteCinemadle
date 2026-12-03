@@ -3,11 +3,13 @@ import { Suspense } from "react";
 
 import { RatingsCliffGame } from "@/components/ratings-cliff/RatingsCliffGame";
 import { DailyShell } from "@/components/game/DailyShell";
+import { CARDS, pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Ratings Cliff | Absolute Cinemadle",
-  description: "Five TV series, each shown only as a grid of its episodes' ratings: name the show.",
-};
+export const metadata: Metadata = pageMetadata(
+  "Ratings Cliff",
+  "Five TV series, each shown only as a grid of its episodes' ratings: name the show.",
+  CARDS.ratingsCliff,
+);
 
 /** An earlier day's board, from the archive. */
 export default function RatingsCliffDayPage({ params }: PageProps<"/ratings-cliff/[date]">) {

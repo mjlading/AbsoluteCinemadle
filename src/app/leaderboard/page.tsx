@@ -3,11 +3,9 @@ import Link from "next/link";
 
 import { AllTimeLeaderboard } from "@/components/leaderboard/AllTimeLeaderboard";
 import { SiteFooter } from "@/components/game/SiteFooter";
+import { CARDS, pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Leaderboard | Absolute Cinemadle",
-  description: "Everyone's totals over every daily.",
-};
+export const metadata: Metadata = pageMetadata("Leaderboard", "Everyone's totals over every daily.", CARDS.site);
 
 /** Placeholder page (the look is still to be designed): all-time totals, overall and per game. */
 export default function LeaderboardPage() {

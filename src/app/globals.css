@@ -105,7 +105,7 @@ body {
 }
 
 /*
- * Close-Ups. The page is one screen: the stage is a size container, and the
+ * CloseUps. The page is one screen: the stage is a size container, and the
  * board takes the smallest of the stage's width, the height left once the
  * strip, the board's padding and the rows below it are taken off, and 600px.
  * Below 240px it stops shrinking and the page may scroll (landscape phones).

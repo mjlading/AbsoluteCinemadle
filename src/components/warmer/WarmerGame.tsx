@@ -6,11 +6,12 @@ import { Confetti } from "@/components/game/Confetti";
 import { GameTopBar } from "@/components/game/GameTopBar";
 import { Poster } from "@/components/game/Poster";
 import { ReelSpinner } from "@/components/game/ReelSpinner";
-import { ShareButton } from "@/components/game/ResultActions";
+import { KeepPlaying, ShareButton, useNextDay } from "@/components/game/ResultActions";
 import { RULES } from "@/config/rules";
 import { SITE } from "@/config/site";
 import { addDays, formatPuzzleDate, isIsoDate, localIsoDate } from "@/lib/dates";
 import { ApiError, request } from "@/lib/game/api";
+import type { GameDay } from "@/lib/game/days";
 import { readJson, writeJson } from "@/lib/game/storage";
 import { HEAT, heatIndex, heatOf, tally, warmerNumber, warmerShareText } from "@/lib/warmer/heat";
 import type { RankedFilm, WarmerClue, WarmerDay, WarmerFilm } from "@/lib/warmer/types";
@@ -32,6 +33,22 @@ const FILM = HEAT.length - 1;
 const CLUE_NAMES = { decade: "Decade", genres: "Genres" } as const;
 
 const storageKey = (date: string) => `warmer:${date}`;
+
+/** Every Warmer day from #1 to today, newest first; any earlier day still plays, but has no number. */
+async function warmerDays(): Promise<GameDay[]> {
+  const today = localIsoDate();
+  const days: GameDay[] = [];
+  for (let date = today; date >= SITE.warmerLaunchDate; date = addDays(date, -1)) {
+    const status = readJson<Saved>(storageKey(date))?.status;
+    days.push({
+      date,
+      href: date === today ? SITE.games.warmer : `${SITE.games.warmer}?date=${date}`,
+      number: warmerNumber(date),
+      finished: status === "won" || status === "lost",
+    });
+  }
+  return days;
+}
 const post = <T,>(date: string, body: object) =>
   request<T>(`/api/warmer/day/${date}`, { method: "POST", body: JSON.stringify(body) });
 
@@ -112,6 +129,7 @@ function WarmerPlay({ date, total }: { date: string; total: number }) {
   const [celebrate, setCelebrate] = useState(false);
   const resultRef = useRef<HTMLHeadingElement>(null);
   const moved = useRef(false);
+  const next = useNextDay(warmerDays, date);
 
   const played = saved.guesses;
   const over = saved.status !== "playing";
@@ -242,13 +260,9 @@ function WarmerPlay({ date, total }: { date: string; total: number }) {
 
       {over ? (
         <div className="mt-3 flex gap-2">
+          {/* The day comes from the address only as the game starts, so the next one loads afresh. */}
+          <KeepPlaying next={next} reload />
           <ShareButton shareText={() => warmerShareText(date, played, won)} />
-          <a
-            href={`?date=${addDays(date, -1)}`}
-            className="grid h-12 flex-1 place-items-center rounded-xl bg-ink/7 font-condensed text-[17px] font-extrabold tracking-[0.02em] transition-colors hover:bg-ink/12"
-          >
-            Previous day
-          </a>
         </div>
       ) : (
         <div className="mt-3">

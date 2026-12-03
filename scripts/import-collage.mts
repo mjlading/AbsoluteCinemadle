@@ -1,5 +1,5 @@
 /**
- * Loads Close-Ups puzzles exported by the collage lab (tools/collage-lab/export_demo.py)
+ * Loads CloseUps puzzles exported by the collage lab (tools/collage-lab/export_demo.py)
  * into the database. Each puzzle replaces any stored one with the same id or the
  * same date; every other stored puzzle is left alone.
  *
@@ -68,4 +68,4 @@ if (!offsets)
     puzzles.map((p) => p.answer),
   );
 for (const r of rows) console.log(`${r.date ?? "undated"}  ${r.name}`);
-console.log(`Imported ${rows.length} Close-Ups puzzle${rows.length === 1 ? "" : "s"}.`);
+console.log(`Imported ${rows.length} CloseUps puzzle${rows.length === 1 ? "" : "s"}.`);

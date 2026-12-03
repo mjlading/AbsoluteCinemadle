@@ -6,18 +6,18 @@ test(
   async ({ page }) => {
     await page.goto("/");
     const card = (name: string) => page.getByRole("link").filter({ has: page.getByRole("heading", { name }) });
-    await expect(card("Close-Ups")).toHaveAttribute("href", "/close-ups");
+    await expect(card("CloseUps")).toHaveAttribute("href", "/close-ups");
     await expect(card("Casting call")).toHaveAttribute("href", "/casting-call");
     await expect(card("Soundbytes")).toHaveAttribute("href", "/soundbytes/archive");
 
     await page.keyboard.press("Tab");
-    await expect(card("Close-Ups")).toBeFocused();
+    await expect(card("CloseUps")).toBeFocused();
     await page.keyboard.press("Enter");
     await expect(page).toHaveURL(/\/close-ups$/);
   },
 );
 
-test("old addresses redirect: the keyword collage to Close-Ups, the retired daily game home, fixed Casting call boards to today", async ({
+test("old addresses redirect: the keyword collage to CloseUps, the retired daily game home, fixed Casting call boards to today", async ({
   page,
 }) => {
   await page.goto("/daily");

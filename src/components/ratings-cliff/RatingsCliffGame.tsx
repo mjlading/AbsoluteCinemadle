@@ -26,10 +26,9 @@ import {
   type RatingsCliffState,
 } from "@/lib/ratings-cliff/state";
 import type { PublicRatingsCliffBoard } from "@/lib/ratings-cliff/types";
+import { ratingsCliffDays, ratingsCliffStorageKey } from "./days";
 import { HelpDialog } from "./HelpDialog";
 import { RatingsChart } from "./RatingsChart";
-
-export const ratingsCliffStorageKey = (boardId: string) => `ratings-cliff:${boardId}`;
 
 const TITLE = "Ratings Cliff";
 const HELP_SEEN_KEY = "ratings-cliff:help-seen";
@@ -329,6 +328,8 @@ function EndPanel({ board, state }: { board: PublicRatingsCliffBoard; state: Rat
         <div className="mt-5">
           <ResultActions
             shareText={() => ratingsCliffShareText(ratingsCliffTitle(board.date), state, total)}
+            days={ratingsCliffDays}
+            current={board.date}
             archiveHref={SITE.games.ratingsCliffArchive}
           />
         </div>

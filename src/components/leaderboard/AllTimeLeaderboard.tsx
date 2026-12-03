@@ -6,7 +6,7 @@ import { fetchAllTime } from "@/lib/leaderboard/client";
 import { LEADERBOARD_GAMES, type AllTimeBoards, type AllTimeRow, type LeaderboardGame } from "@/lib/leaderboard/types";
 
 const GAME_NAMES: Record<LeaderboardGame, string> = {
-  "close-ups": "Close-Ups",
+  "close-ups": "CloseUps",
   "casting-call": "Casting call",
   "ratings-cliff": "Ratings Cliff",
 };

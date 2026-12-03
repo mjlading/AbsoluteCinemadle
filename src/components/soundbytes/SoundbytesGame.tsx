@@ -228,7 +228,7 @@ function SoundbytesPlay({ board }: { board: PublicSoundbytesBoard }) {
     }
   }
 
-  // The history chips are Close-Ups' own: misses struck through, skips in italics; right actors live on the board.
+  // The history chips are CloseUps' own: misses struck through, skips in italics; right actors live on the board.
   const history = state.guesses.map((g) =>
     g.kind === "skip" ? { text: null, correct: false } : { text: g.name, correct: g.correct },
   );

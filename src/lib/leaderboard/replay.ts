@@ -10,7 +10,7 @@ import type { LeaderboardResult } from "./types";
  * score is never taken from it. Each function returns null for a game that isn't over.
  */
 
-/** Close-Ups: the guesses in order (null for a skip); `isRight` is the server's guess check. */
+/** CloseUps: the guesses in order (null for a skip); `isRight` is the server's guess check. */
 export function replayCloseUps(
   guesses: readonly ({ text: string; tmdbId?: number } | null)[],
   isRight: (text: string, tmdbId?: number) => boolean,

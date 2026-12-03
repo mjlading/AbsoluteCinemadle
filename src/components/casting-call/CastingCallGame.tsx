@@ -34,9 +34,8 @@ import type { CastingBestRoute, PublicCastingBoard } from "@/lib/casting-call/ty
 import { localIsoDate } from "@/lib/dates";
 import { ApiError, type FilmSuggestion } from "@/lib/game/api";
 import { usePersistentReducer } from "@/lib/game/storage";
+import { castingCallDays, castingStorageKey } from "./days";
 import { FilmGuess } from "./FilmGuess";
-
-export const castingStorageKey = (boardId: string) => `casting-call:${boardId}`;
 
 const TITLE = "Casting call";
 
@@ -445,6 +444,8 @@ function EndPanel({ board, state }: { board: PublicCastingBoard; state: CastingC
       <div className="mt-5">
         <ResultActions
           shareText={() => castingShareText(castingCallTitle(board.date), state, board.faces.length)}
+          days={castingCallDays}
+          current={board.date}
           archiveHref={SITE.games.castingCallArchive}
         />
       </div>

@@ -9,7 +9,10 @@ Each entry says what was decided and why, so it can be revisited.
 - Package manager is npm, because pnpm is not installed and npm needs no extra setup.
 - Drizzle is the ORM: typed schema in TypeScript, plain SQL migrations, works with any Postgres.
 - Local development uses Postgres in Docker; production uses Neon through its Vercel integration.
-- The home page is a gallery of the three games: Close-Ups, Casting call and Soundbytes.
+- The home page is a gallery of the games: CloseUps, Casting call, Ratings Cliff, Warmer (tagged "In development" until the owner calls it ready) and, last, the archived Soundbytes.
+  Each game has a share card (`opengraph-image.png` in its app segment) in its home-card colour; the site's card shows the games with no tag (not one in development or archived).
+  The cards are made from the home page itself (icons, fonts, tape), never from film stills, which may not be kept past TMDB's six months (and a public repo's history keeps a file forever).
+  CloseUps' card is the exception: the server draws it on request from today's (UTC) starter close-ups, the same crops every player sees first, pasted into a frame drawn from the home page (`src/lib/collage/share-card/`); nothing of TMDB's is stored, and a day without a puzzle gets the plain card.
 - The first game, a daily grid with a back-translated-titles warm-up and a barcode bonus round, was retired on 2026-11-10 with its admin editor, LLM helpers and tables; `/daily` redirects home.
 - All animations collapse to an instant change when the player's device asks for reduced motion.
 
@@ -21,6 +24,10 @@ Each entry says what was decided and why, so it can be revisited.
 - Solution routes answer at any time, because whether a game is over is only known in the browser.
   Calling one directly is the same as giving up, so it only spoils the caller's own game.
 - Progress lives in localStorage, so a determined player can only cheat their own result, which is acceptable without accounts.
+- A finished game's main button, Keep playing, opens the newest day up to today that this device hasn't finished: today's first, then the archive from the newest down, picking up days left half-played.
+  Newest first because today's is the one the leaderboard counts, and the walk back through the archive then needs no choosing.
+  Share sits beside it, small, since most players never share; the archive stays in the top bar, and the button opens it instead once every day is finished.
+  Soundbytes is archived, so its panel keeps Previous days in that place.
 - Pictures go through our own image routes under opaque ids and are cropped on the server, so a full frame or a TMDB path never reaches the browser before it is earned.
 
 ## Guessing films
@@ -30,9 +37,10 @@ Each entry says what was decided and why, so it can be revisited.
 - Suggestions come from a public, cached TMDB title search; they only echo what the player typed.
   They are reordered so titles starting with the typed text come first, then titles with a word that does, each by TMDB vote count, since the search ranks partial words oddly.
 
-## Close-Ups
+## CloseUps
 
-- The game is called "Close-Ups" wherever a player sees it, at `/close-ups`.
+- The game is called "CloseUps" wherever a player sees it, at `/close-ups` (renamed from "Close-Ups" on 2026-12-03, the owner finding the hyphenated name bland).
+  The address, saved progress (`close-ups:<id>`) and the leaderboard's game id keep the old spelling, so links and progress survive.
   `/keyword-collage` and `/keyword-collage/<id>` redirect there permanently (`next.config.ts`).
   Internal names (`src/lib/collage`, `/api/collage`, the `collage_puzzles` table) stay as they were.
 - A puzzle uses exactly 4 keywords in a fixed order, so every player sees the same clues and scores are comparable.
@@ -56,14 +64,14 @@ Each entry says what was decided and why, so it can be revisited.
   The `?` dialog is the only rules text and opens by itself on a first visit (remembered under `close-ups:help-seen`).
 - At the end every keyword's collage can be viewed from the strip, the unopened ones too, and each close-up zooms out to its full frame (letterboxed in its square).
   Full frames come from the solution route, which only spoils the caller's own game.
-- The share text is `Close-Ups #<number> <score>/6` and one square per keyword (red used, green solved, black not reached).
+- The share text is `CloseUps #<number> <score>/6` and one square per keyword (red used, green solved, black not reached).
 - Collage tiles are rendered from TMDB on each request and cached by the browser for 30 days; a new export makes new tile ids.
 - Collage puzzles are TMDB data: `collage_puzzles.synced_at` dates them, and they must be re-exported or deleted within 6 months.
 - Progress is saved per puzzle in localStorage under `close-ups:<id>`.
 - Each puzzle has an optional, unique date; only dated puzzles are shown, so the undated demos are hidden, not deleted.
   A player gets the puzzle for their own local date (see "Puzzle days and answer protection").
 - `/close-ups` is always today's game, played or not; a finished game shows its result with a link to the archive, and a missing day says so.
-- Close-Ups numbers count from `SITE.closeUpsLaunchDate`; a day before it (a test puzzle) has no number.
+- CloseUps numbers count from `SITE.closeUpsLaunchDate`; a day before it (a test puzzle) has no number.
 - `npm run db:import-collage` replaces stored puzzles with the same id or date and leaves the rest; `--days=0,-1` dates a file's puzzles relative to today, for tests.
   The saved state changed shape, so old `collage:<id>` entries are ignored.
 - Pages showing collages carry the line "Film stills belong to their copyright holders."
@@ -72,13 +80,13 @@ Each entry says what was decided and why, so it can be revisited.
 
 ## Soundbytes
 
-- Soundbytes is a daily built like Close-Ups (the owner asked for the same one-screen redesign on 2026-11-10): each dated row of `soundbytes_boards` is one day's board, undated rows are never shown, and the import adds or replaces boards by id or date instead of wiping them, with `--days` for tests.
+- Soundbytes is a daily built like CloseUps (the owner asked for the same one-screen redesign on 2026-11-10): each dated row of `soundbytes_boards` is one day's board, undated rows are never shown, and the import adds or replaces boards by id or date instead of wiping them, with `--days` for tests.
   Boards live in the `soundbytes_boards` table (dialogue audio in `soundbytes_clips`), imported from the soundbytes lab's export; a day without one says to come back tomorrow.
 - Soundbytes numbers count from `SITE.soundbytesLaunchDate`, 2026-11-10: the owner launched it with a week of boards that day, Titanic first.
 - Soundbytes has no points, so nothing of it is in `scoring.ts`: the line count (5, and so 5 tries) is in `rules.ts`.
   The owner replaced points and buying with Heardle-style tries after a playtest: buying by holding felt strange.
 - A skip is a miss like a wrong guess: it uses a try and opens the next line.
-  On the last line it reads "Give up" and asks again ("Give up?"), as in Close-Ups; the held white flag went with the redesign, so there is no way to quit before the last line except skipping.
+  On the last line it reads "Give up" and asks again ("Give up?"), as in CloseUps; the held white flag went with the redesign, so there is no way to quit before the last line except skipping.
 - A right actor uses no try and opens no line; it is pinned as a hint, and only the film wins (the earlier "3 actors win" rule went with the points).
 - Repeating a guess is turned away for free.
 - Guesses only count when picked from the suggestions, so the server always knows whether it is a film or a person.
@@ -87,9 +95,9 @@ Each entry says what was decided and why, so it can be revisited.
   The answer and cast stay on the server; a guess comes back as right or wrong, with the actor's name for a right one.
 - The headphones cover is remembered per board once dismissed; the help dialog and the first-visit hand hint are each remembered once for the whole site, and the hand waits until the help is closed.
 - Progress is saved per board in localStorage under `soundbytes:<id>`; its signature includes a save version, so games saved by the points version start fresh.
-- The game-over panel is Close-Ups': in place of the guess row, the poster, the film and the line it was named on, with Share and Previous days; the board stays up with every line open.
-  Share copies "Soundbytes #3 2/5" and a square per line (red spent, green named, black not reached), as Close-Ups does.
-- Misses show under the guess row as Close-Ups' chips (struck-through names, "Skipped"); right actors stay on the board as name tags instead.
+- The game-over panel is CloseUps': in place of the guess row, the poster, the film and the line it was named on, with Share and Previous days; the board stays up with every line open.
+  Share copies "Soundbytes #3 2/5" and a square per line (red spent, green named, black not reached), as CloseUps does.
+- Misses show under the guess row as CloseUps' chips (struck-through names, "Skipped"); right actors stay on the board as name tags instead.
 - The footer says film clips are short excerpts used for play and gives `contact@absolutecinemadle.fun` for questions and takedowns: an ImprovMX alias forwarding to the owner's inbox, so their own address stays private. The owner does not want the GitHub repo linked from the site (2026-11-10).
 - The characters move to the clip's mouth track, made by the lab from the voice alone at 25 frames a second (one digit each), measured against the voice's own nearby floor and peak so the mouth snaps shut between syllables.
   It replaced Web Audio, which heard the soundtrack bed too; plain audio playback also needs no Safari silent-switch workaround.
@@ -118,12 +126,12 @@ Each entry says what was decided and why, so it can be revisited.
 
 ## Picking films
 
-- Close-Ups may be a TV series (the owner, 2026-11-16): about one day a week (`python pick_demo.py 7 batch2 1` picks one series of 7). The puzzle stores `mediaType` (`movie` or `tv`; older rows are films), the top bar shows a "TV series" tape and the guess box reads "Name the series…" and suggests series only. A suggestion counts only when its type matches too, since TMDB's film and series ids overlap.
+- CloseUps may be a TV series (the owner, 2026-11-16): about one day a week (`python pick_demo.py 7 batch2 1` picks one series of 7). The puzzle stores `mediaType` (`movie` or `tv`; older rows are films), the top bar shows a "TV series" tape and the guess box reads "Name the series…" and suggests series only. A suggestion counts only when its type matches too, since TMDB's film and series ids overlap.
 
-- No film is used twice, in either game: a film that was a Close-Ups puzzle is never a Soundbytes board, and the other way round (the owner, 2026-11-16).
+- No film is used twice, in either game: a film that was a CloseUps puzzle is never a Soundbytes board, and the other way round (the owner, 2026-11-16).
   The pickers (`pick_demo.py`, `pick.py`) skip every film in the used-films ledger, `.data/used-films.json` (gitignored, since it names answers), and every film in either lab's folders.
   The ledger gets each pick, whether or not it goes live, and each real import (not `--days` test imports); `npm run db:used-films` adds every film in a database, so run it with the production `DATABASE_URL` before picking on a new PC or after lab folders were deleted.
-- Soundbytes picks films with at least 6,000 TMDB votes, like Close-Ups: after the first two weeks, 8,000 left only 4 unused films that pass every check.
+- Soundbytes picks films with at least 6,000 TMDB votes, like CloseUps: after the first two weeks, 8,000 left only 4 unused films that pass every check.
 
 ## Ratings Cliff
 
@@ -131,13 +139,13 @@ Each entry says what was decided and why, so it can be revisited.
 - It shares the other games' count (#1 is 2026-11-10), and its days before its launch on 2026-11-17 were built so its archive starts at #1 too.
 - Its board table is its own (`ratings_cliff_boards`), as Casting call's is, instead of the prototypes' shared table.
 - The one cron job builds both self-building games (`/api/cron/daily`); upcoming days for both come before filling past ones.
-- The chart sits on the dark contact sheet the Close-Ups board uses; its colours run from the site's cyan tape (9+) to its red marker (under 6), with the rating printed in every cell so colour is never the only cue.
+- The chart sits on the dark contact sheet the CloseUps board uses; its colours run from the site's cyan tape (9+) to its red marker (under 6), with the rating printed in every cell so colour is never the only cue.
 - The end panel's heading is a word ("Perfect run!", "Good eye", "Rough ratings", "Off the cliff") because the score sits beside it.
-- A series that is a Close-Ups answer within 14 days isn't a Ratings Cliff answer, so one show doesn't turn up in two games in the same fortnight.
+- A series that is a CloseUps answer within 14 days isn't a Ratings Cliff answer, so one show doesn't turn up in two games in the same fortnight.
 
 ## Development and tests
 
-- E2E tests run against a production build and a separate `cinemadle_test` database; each run imports the Close-Ups and Soundbytes fixtures for today.
+- E2E tests run against a production build and a separate `cinemadle_test` database; each run imports the CloseUps and Soundbytes fixtures for today.
 - Every E2E test runs on desktop; on a phone only those tagged `@phone` (layout, touch and whole games) run, since the rest check logic that doesn't change with the screen.
 - Tests that need TMDB skip themselves when no `TMDB_READ_ACCESS_TOKEN` is available.
 

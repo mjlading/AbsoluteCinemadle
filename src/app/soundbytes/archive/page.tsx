@@ -3,11 +3,13 @@ import Link from "next/link";
 
 import { SiteFooter } from "@/components/game/SiteFooter";
 import { DayList } from "@/components/soundbytes/DayList";
+import { CARDS, pageMetadata } from "@/lib/metadata";
 
-export const metadata: Metadata = {
-  title: "Soundbytes archive | Absolute Cinemadle",
-  description: "Every Soundbytes board. The game is archived for now.",
-};
+export const metadata: Metadata = pageMetadata(
+  "Soundbytes archive",
+  "Every Soundbytes board. The game is archived for now.",
+  CARDS.site,
+);
 
 export default function SoundbytesArchivePage() {
   return (

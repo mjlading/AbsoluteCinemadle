@@ -1,6 +1,6 @@
 /**
  * The used-films ledger, .data/used-films.json (gitignored, since it names the answers):
- * every film or series a Close-Ups puzzle or Soundbytes board has used, so the labs'
+ * every film or series a CloseUps puzzle or Soundbytes board has used, so the labs'
  * pickers (tools/used_films.py) never pick one twice, in either game. Keys are
  * "movie:<tmdb id>" or "tv:<tmdb id>", since TMDB's film and series ids overlap.
  */

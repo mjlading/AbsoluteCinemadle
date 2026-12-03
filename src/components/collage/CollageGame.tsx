@@ -22,6 +22,7 @@ import { ApiError } from "@/lib/game/api";
 import { readJson, usePersistentReducer, writeJson } from "@/lib/game/storage";
 import { normalizeTitle } from "@/lib/game/match";
 import { CollageGrid, ENHANCE_ID, EnhanceBadge, type FrameInfo } from "./CollageTiles";
+import { closeUpsStorageKey } from "./days";
 import { GuessHistory } from "./GuessHistory";
 import { HelpDialog } from "./HelpDialog";
 import { KeywordStrip, PANEL_ID } from "./KeywordStrip";
@@ -69,8 +70,8 @@ export function CollageGame({ date }: { date?: string }) {
             ? "That day hasn't come yet."
             : reason instanceof ApiError && reason.status === 404
               ? date
-                ? "There's no Close-Up for that day."
-                : "No Close-Up today. Come back tomorrow."
+                ? "There's no CloseUps for that day."
+                : "No CloseUps today. Come back tomorrow."
               : "Couldn't load the puzzle. Check your connection and try again.",
         ),
     );
@@ -109,7 +110,7 @@ export function CollageGame({ date }: { date?: string }) {
 function CollagePlay({ puzzle }: { puzzle: PublicCollagePuzzle }) {
   const signature = useMemo(() => puzzle.keywords.flatMap((k) => k.tiles.map((t) => t.id)).join(","), [puzzle]);
   const [state, dispatch] = usePersistentReducer(
-    `close-ups:${puzzle.id}`,
+    closeUpsStorageKey(puzzle.id),
     signature,
     collageReducer,
     undefined,
@@ -279,7 +280,10 @@ function CollagePlay({ puzzle }: { puzzle: PublicCollagePuzzle }) {
   return (
     <>
       <TopBar date={puzzle.date} series={series} onHelp={() => setHelpOpen(true)} />
-      <main className="closeups-stage flex min-h-0 flex-1 flex-col items-center px-4 pb-4 pt-1 min-[700px]:justify-center min-[700px]:py-4">
+      {/* Once the game is over the result and its leaderboard can outgrow the room under the board, so the stage scrolls. */}
+      <main
+        className={`closeups-stage flex min-h-0 flex-1 flex-col items-center px-4 pb-4 pt-1 min-[700px]:justify-center-safe min-[700px]:py-4 ${playing ? "" : "overflow-y-auto"}`}
+      >
         <div
           className="closeups-group flex flex-col gap-3"
           data-over={playing ? undefined : ""}
@@ -383,7 +387,7 @@ function TopBar({ date, series, onHelp }: { date?: string | null; series?: boole
         </svg>
       </Link>
       <div className="flex min-w-0 flex-1 items-baseline gap-2">
-        <h1 className="font-display text-[30px] font-[900] leading-none tracking-[-0.005em]">Close-Ups</h1>
+        <h1 className="font-display text-[30px] font-[900] leading-none tracking-[-0.005em]">CloseUps</h1>
         {closeUpsNumber(date ?? null) && (
           <span className="font-condensed text-[15px] font-bold text-ink-soft">#{closeUpsNumber(date ?? null)}</span>
         )}

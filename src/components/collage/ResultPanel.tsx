@@ -10,6 +10,7 @@ import { SITE } from "@/config/site";
 import { collageScore, currentRound, isFirstClueWin, maxCollageScore, type CollageState } from "@/lib/collage/state";
 import { closeUpsTitle } from "@/lib/collage/day";
 import type { PublicCollagePuzzle } from "@/lib/collage/types";
+import { closeUpsDays } from "./days";
 
 /** The share text: the day's number and score, then one square per keyword (used, solved, not reached). */
 export function collageShareText(puzzle: PublicCollagePuzzle, state: CollageState): string {
@@ -78,7 +79,12 @@ export function ResultPanel({ puzzle, state }: { puzzle: PublicCollagePuzzle; st
           )}
         </div>
       </div>
-      <ResultActions shareText={() => collageShareText(puzzle, state)} archiveHref={SITE.games.closeUpsArchive} />
+      <ResultActions
+        shareText={() => collageShareText(puzzle, state)}
+        days={closeUpsDays}
+        current={puzzle.date}
+        archiveHref={SITE.games.closeUpsArchive}
+      />
       {puzzle.date && (
         <DailyLeaderboard
           boardId={puzzle.id}

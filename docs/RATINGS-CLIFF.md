@@ -12,7 +12,7 @@ Rules decided where the owner is silent are in [ASSUMPTIONS.md](../ASSUMPTIONS.m
   Under the grid: "N seasons, M rated episodes".
 - The player picks the series from four names. Each round is picked once; the reveal names the series with its years and one line from the numbers (its best and worst episodes, and a final season that sank or a peak, when there is one).
 - One point per series named right, so 0 to 5.
-- The end panel lists all five with a green or red square, then the same Share and Previous days buttons as the other games.
+- The end panel lists all five with a green or red square, then the same Keep playing and Share buttons as the other games.
   Share copies `Ratings Cliff #8 3/5` and one square per series (green right, red wrong).
 - A `?` dialog explains it in three lines and opens by itself on a first visit (remembered under `ratings-cliff:help-seen`).
 
@@ -25,7 +25,7 @@ Rules decided where the owner is silent are in [ASSUMPTIONS.md](../ASSUMPTIONS.m
   A series needs 2 or more seasons, 12 to 250 episodes with 15 or more votes, and a chart with some shape to it (`minShape`); flat charts are left out.
   Answers are drawn with odds growing with the chart's shape and the show's fame, at most two per main genre a day.
 - Wrong options are other well-known shows with about as many seasons.
-- A series is not an answer again within 14 days either side, nor while it is a Close-Ups answer within those 14 days.
+- A series is not an answer again within 14 days either side, nor while it is a CloseUps answer within those 14 days.
   Five answers a day from a pool of about 150 shows can't always keep that up once the fortnight around a day is full, so the window then shrinks to 10, 7, 4 and finally 0 days rather than leave a day without a board (found when building #1 to #14 at once).
 - Every number is in `RULES.ratingsCliff` and `POINTS.ratingsCliff`.
 

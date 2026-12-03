@@ -46,7 +46,7 @@ Labels are "Line 1" to "Line 4" and "Theme": naming roles from the voice groupin
 
 ## Game
 
-- Soundbytes is a daily, like Close-Ups: `/soundbytes` is today's board by the player's own date (the home card goes straight there), `/soundbytes/<date>` an earlier day and `/soundbytes/archive` lists every day so far.
+- Soundbytes is a daily, like CloseUps: `/soundbytes` is today's board by the player's own date (the home card goes straight there), `/soundbytes/<date>` an earlier day and `/soundbytes/archive` lists every day so far.
 - One hidden film per board; the player guesses it from lines of its dialogue, played like Heardle.
 - A board has 5 clues (see "Clues" above), and so 5 tries. Line 1 is open from the start, in the board's larger center slot.
   Every miss (a wrong guess, or a skip) opens the next line; a miss with every line open ends the game.
@@ -64,7 +64,7 @@ Labels are "Line 1" to "Line 4" and "Theme": naming roles from the voice groupin
 - No connecting lines, and no decoration that looks tappable; texture only (paper, tape, pins).
 - Every board has the same surface: the woven cloth of a vintage hi-fi speaker, in a walnut frame.
   A surface per film was tried and dropped: it could give the film away, and the livelier ones (vibrating sand, pegboard) distracted from the clips.
-- One screen, no scrolling, on a phone (390 × 844) and a desktop (1280 × 800), laid out like Close-Ups: a top bar (back, the name and day number, the archive, help), the board as large as the height allows, the guess row, the misses as chips, and the footer line.
+- One screen, no scrolling, on a phone (390 × 844) and a desktop (1280 × 800), laid out like CloseUps: a top bar (back, the name and day number, the archive, help), the board as large as the height allows, the guess row, the misses as chips, and the footer line.
 - The main screen has almost no text: line labels, the guess box and its Skip button; rules live only in the help dialog, which opens by itself on a first visit.
 - The board is also the try counter, so there is no separate one: a line whose try was spent gets a red marker cross on its tape, the line the film was named on turns gold, and a locked line is grey with a padlock.
 

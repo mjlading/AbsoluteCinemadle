@@ -4,7 +4,7 @@ import { normalizeTitle } from "@/lib/game/match";
 import type { CollageAnswer } from "./types";
 
 /*
- * A Close-Ups game as the player's browser keeps it. The server only checks
+ * A CloseUps game as the player's browser keeps it. The server only checks
  * guesses and hands out the answer once it is earned; points are tracked
  * here, so a determined player can only cheat their own score.
  */
